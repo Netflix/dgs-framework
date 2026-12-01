@@ -40,7 +40,7 @@ dependencies {
         // GraphQL Platform
         api("com.graphql-java:graphql-java") {
             version {
-                require("26.1")
+                require("26.2")
             }
 
         }
