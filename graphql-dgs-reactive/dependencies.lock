@@ -5,7 +5,7 @@
                 "com.netflix.graphql.dgs:graphql-dgs",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "0.0.0-2026-01-15T04-25-04-7fb2729"
+            "locked": "26.1"
         },
         "com.graphql-java:java-dataloader": {
             "firstLevelTransitive": [
@@ -15,16 +15,24 @@
         },
         "com.jayway.jsonpath:json-path": {
             "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
+                "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api"
             ],
-            "locked": "2.9.0"
+            "locked": "3.0.0"
         },
         "com.netflix.graphql.dgs:graphql-dgs": {
+            "project": true
+        },
+        "com.netflix.graphql.dgs:graphql-dgs-json-api": {
+            "firstLevelTransitive": [
+                "com.netflix.graphql.dgs:graphql-dgs"
+            ],
             "project": true
         },
         "com.netflix.graphql.dgs:graphql-dgs-platform": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "project": true
@@ -38,21 +46,19 @@
         "org.jetbrains.kotlin:kotlin-stdlib": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "locked": "2.2.20"
         }
     },
     "compileClasspath": {
-        "com.fasterxml.jackson.module:jackson-module-kotlin": {
-            "locked": "2.20.1"
-        },
         "com.graphql-java:graphql-java": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "0.0.0-2026-01-15T04-25-04-7fb2729"
+            "locked": "26.1"
         },
         "com.graphql-java:java-dataloader": {
             "firstLevelTransitive": [
@@ -62,16 +68,24 @@
         },
         "com.jayway.jsonpath:json-path": {
             "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
+                "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api"
             ],
-            "locked": "2.9.0"
+            "locked": "3.0.0"
         },
         "com.netflix.graphql.dgs:graphql-dgs": {
+            "project": true
+        },
+        "com.netflix.graphql.dgs:graphql-dgs-json-api": {
+            "firstLevelTransitive": [
+                "com.netflix.graphql.dgs:graphql-dgs"
+            ],
             "project": true
         },
         "com.netflix.graphql.dgs:graphql-dgs-platform": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "project": true
@@ -83,49 +97,47 @@
             "project": true
         },
         "io.projectreactor.kotlin:reactor-kotlin-extensions": {
-            "locked": "1.3.0"
+            "locked": "1.3.3"
         },
         "org.jetbrains.kotlin:kotlin-stdlib": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "locked": "2.2.20"
         },
         "org.jetbrains.kotlinx:kotlinx-coroutines-core": {
-            "locked": "1.10.2"
+            "locked": "1.11.0"
         },
         "org.jetbrains:annotations": {
-            "locked": "26.0.2-1"
+            "locked": "26.1.0"
         },
         "org.slf4j:slf4j-api": {
-            "locked": "2.0.17"
+            "locked": "2.0.20"
         },
         "org.springframework.boot:spring-boot-starter": {
-            "locked": "4.0.0"
+            "locked": "4.2.0"
         },
         "org.springframework:spring-webflux": {
-            "locked": "7.0.1"
+            "locked": "7.1.0"
         }
     },
     "compileOnlyDependenciesMetadata": {
         "org.springframework.boot:spring-boot-starter": {
-            "locked": "4.0.0"
+            "locked": "4.2.0"
         },
         "org.springframework:spring-webflux": {
-            "locked": "7.0.1"
+            "locked": "7.1.0"
         }
     },
     "implementationDependenciesMetadata": {
-        "com.fasterxml.jackson.module:jackson-module-kotlin": {
-            "locked": "2.20.1"
-        },
         "com.graphql-java:graphql-java": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "0.0.0-2026-01-15T04-25-04-7fb2729"
+            "locked": "26.1"
         },
         "com.graphql-java:java-dataloader": {
             "firstLevelTransitive": [
@@ -135,16 +147,24 @@
         },
         "com.jayway.jsonpath:json-path": {
             "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
+                "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api"
             ],
-            "locked": "2.9.0"
+            "locked": "3.0.0"
         },
         "com.netflix.graphql.dgs:graphql-dgs": {
+            "project": true
+        },
+        "com.netflix.graphql.dgs:graphql-dgs-json-api": {
+            "firstLevelTransitive": [
+                "com.netflix.graphql.dgs:graphql-dgs"
+            ],
             "project": true
         },
         "com.netflix.graphql.dgs:graphql-dgs-platform": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "project": true
@@ -156,23 +176,24 @@
             "project": true
         },
         "io.projectreactor.kotlin:reactor-kotlin-extensions": {
-            "locked": "1.3.0"
+            "locked": "1.3.3"
         },
         "org.jetbrains.kotlin:kotlin-stdlib": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "locked": "2.2.20"
         },
         "org.jetbrains.kotlinx:kotlinx-coroutines-core": {
-            "locked": "1.10.2"
+            "locked": "1.11.0"
         },
         "org.jetbrains:annotations": {
-            "locked": "26.0.2-1"
+            "locked": "26.1.0"
         },
         "org.slf4j:slf4j-api": {
-            "locked": "2.0.17"
+            "locked": "2.0.20"
         }
     },
     "jmh": {
@@ -183,7 +204,7 @@
             "locked": "1.37"
         },
         "org.openjdk.jmh:jmh-generator-bytecode": {
-            "locked": "1.36"
+            "locked": "1.37"
         }
     },
     "jmhApiDependenciesMetadata": {
@@ -192,7 +213,7 @@
                 "com.netflix.graphql.dgs:graphql-dgs",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "0.0.0-2026-01-15T04-25-04-7fb2729"
+            "locked": "26.1"
         },
         "com.graphql-java:java-dataloader": {
             "firstLevelTransitive": [
@@ -202,16 +223,24 @@
         },
         "com.jayway.jsonpath:json-path": {
             "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
+                "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api"
             ],
-            "locked": "2.9.0"
+            "locked": "3.0.0"
         },
         "com.netflix.graphql.dgs:graphql-dgs": {
+            "project": true
+        },
+        "com.netflix.graphql.dgs:graphql-dgs-json-api": {
+            "firstLevelTransitive": [
+                "com.netflix.graphql.dgs:graphql-dgs"
+            ],
             "project": true
         },
         "com.netflix.graphql.dgs:graphql-dgs-platform": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "project": true
@@ -225,21 +254,19 @@
         "org.jetbrains.kotlin:kotlin-stdlib": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "locked": "2.2.20"
         }
     },
     "jmhCompileClasspath": {
-        "com.fasterxml.jackson.module:jackson-module-kotlin": {
-            "locked": "2.20.1"
-        },
         "com.graphql-java:graphql-java": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "0.0.0-2026-01-15T04-25-04-7fb2729"
+            "locked": "26.1"
         },
         "com.graphql-java:java-dataloader": {
             "firstLevelTransitive": [
@@ -249,16 +276,24 @@
         },
         "com.jayway.jsonpath:json-path": {
             "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
+                "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api"
             ],
-            "locked": "2.9.0"
+            "locked": "3.0.0"
         },
         "com.netflix.graphql.dgs:graphql-dgs": {
+            "project": true
+        },
+        "com.netflix.graphql.dgs:graphql-dgs-json-api": {
+            "firstLevelTransitive": [
+                "com.netflix.graphql.dgs:graphql-dgs"
+            ],
             "project": true
         },
         "com.netflix.graphql.dgs:graphql-dgs-platform": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "project": true
@@ -270,20 +305,21 @@
             "project": true
         },
         "io.projectreactor.kotlin:reactor-kotlin-extensions": {
-            "locked": "1.3.0"
+            "locked": "1.3.3"
         },
         "org.jetbrains.kotlin:kotlin-stdlib": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "locked": "2.2.20"
         },
         "org.jetbrains.kotlinx:kotlinx-coroutines-core": {
-            "locked": "1.10.2"
+            "locked": "1.11.0"
         },
         "org.jetbrains:annotations": {
-            "locked": "26.0.2-1"
+            "locked": "26.1.0"
         },
         "org.openjdk.jmh:jmh-core": {
             "locked": "1.37"
@@ -292,36 +328,33 @@
             "locked": "1.37"
         },
         "org.openjdk.jmh:jmh-generator-bytecode": {
-            "locked": "1.36"
+            "locked": "1.37"
         },
         "org.slf4j:slf4j-api": {
-            "locked": "2.0.17"
+            "locked": "2.0.20"
         },
         "org.springframework.boot:spring-boot-starter": {
-            "locked": "4.0.0"
+            "locked": "4.2.0"
         },
         "org.springframework:spring-webflux": {
-            "locked": "7.0.1"
+            "locked": "7.1.0"
         }
     },
     "jmhCompileOnlyDependenciesMetadata": {
         "org.springframework.boot:spring-boot-starter": {
-            "locked": "4.0.0"
+            "locked": "4.2.0"
         },
         "org.springframework:spring-webflux": {
-            "locked": "7.0.1"
+            "locked": "7.1.0"
         }
     },
     "jmhImplementationDependenciesMetadata": {
-        "com.fasterxml.jackson.module:jackson-module-kotlin": {
-            "locked": "2.20.1"
-        },
         "com.graphql-java:graphql-java": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "0.0.0-2026-01-15T04-25-04-7fb2729"
+            "locked": "26.1"
         },
         "com.graphql-java:java-dataloader": {
             "firstLevelTransitive": [
@@ -331,16 +364,24 @@
         },
         "com.jayway.jsonpath:json-path": {
             "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
+                "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api"
             ],
-            "locked": "2.9.0"
+            "locked": "3.0.0"
         },
         "com.netflix.graphql.dgs:graphql-dgs": {
+            "project": true
+        },
+        "com.netflix.graphql.dgs:graphql-dgs-json-api": {
+            "firstLevelTransitive": [
+                "com.netflix.graphql.dgs:graphql-dgs"
+            ],
             "project": true
         },
         "com.netflix.graphql.dgs:graphql-dgs-platform": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "project": true
@@ -352,20 +393,21 @@
             "project": true
         },
         "io.projectreactor.kotlin:reactor-kotlin-extensions": {
-            "locked": "1.3.0"
+            "locked": "1.3.3"
         },
         "org.jetbrains.kotlin:kotlin-stdlib": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "locked": "2.2.20"
         },
         "org.jetbrains.kotlinx:kotlinx-coroutines-core": {
-            "locked": "1.10.2"
+            "locked": "1.11.0"
         },
         "org.jetbrains:annotations": {
-            "locked": "26.0.2-1"
+            "locked": "26.1.0"
         },
         "org.openjdk.jmh:jmh-core": {
             "locked": "1.37"
@@ -374,10 +416,10 @@
             "locked": "1.37"
         },
         "org.openjdk.jmh:jmh-generator-bytecode": {
-            "locked": "1.36"
+            "locked": "1.37"
         },
         "org.slf4j:slf4j-api": {
-            "locked": "2.0.17"
+            "locked": "2.0.20"
         }
     },
     "jmhRuntimeClasspath": {
@@ -385,26 +427,14 @@
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "5.3.0"
-        },
-        "com.fasterxml.jackson.datatype:jackson-datatype-jsr310": {
-            "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
-            ],
-            "locked": "2.20.1"
-        },
-        "com.fasterxml.jackson.module:jackson-module-kotlin": {
-            "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
-            ],
-            "locked": "2.20.1"
+            "locked": "7.1.1"
         },
         "com.graphql-java:graphql-java": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "0.0.0-2026-01-15T04-25-04-7fb2729"
+            "locked": "26.1"
         },
         "com.graphql-java:java-dataloader": {
             "firstLevelTransitive": [
@@ -414,16 +444,24 @@
         },
         "com.jayway.jsonpath:json-path": {
             "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
+                "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api"
             ],
-            "locked": "2.9.0"
+            "locked": "3.0.0"
         },
         "com.netflix.graphql.dgs:graphql-dgs": {
+            "project": true
+        },
+        "com.netflix.graphql.dgs:graphql-dgs-json-api": {
+            "firstLevelTransitive": [
+                "com.netflix.graphql.dgs:graphql-dgs"
+            ],
             "project": true
         },
         "com.netflix.graphql.dgs:graphql-dgs-platform": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "project": true
@@ -438,16 +476,16 @@
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "1.2.0"
+            "locked": "1.2.1"
         },
         "io.mockk:mockk": {
-            "locked": "1.14.7"
+            "locked": "1.14.12"
         },
         "io.projectreactor.kotlin:reactor-kotlin-extensions": {
-            "locked": "1.3.0"
+            "locked": "1.3.3"
         },
         "io.projectreactor:reactor-test": {
-            "locked": "3.8.0"
+            "locked": "3.9.0"
         },
         "org.jetbrains.kotlin:kotlin-reflect": {
             "firstLevelTransitive": [
@@ -458,6 +496,7 @@
         "org.jetbrains.kotlin:kotlin-stdlib": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "locked": "2.2.20"
@@ -466,29 +505,30 @@
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "1.10.2"
+            "locked": "1.11.0"
         },
         "org.jetbrains.kotlinx:kotlinx-coroutines-reactor": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "1.10.2"
+            "locked": "1.11.0"
         },
         "org.jetbrains:annotations": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "26.0.2-1"
+            "locked": "26.1.0"
         },
         "org.junit.jupiter:junit-jupiter": {
-            "locked": "6.0.1"
+            "locked": "6.1.3"
         },
         "org.junit.platform:junit-platform-launcher": {
-            "locked": "6.0.1"
+            "locked": "6.1.3"
         },
         "org.junit:junit-bom": {
-            "locked": "5.13.4"
+            "locked": "6.1.3"
         },
         "org.openjdk.jmh:jmh-core": {
             "locked": "1.37"
@@ -497,29 +537,30 @@
             "locked": "1.37"
         },
         "org.openjdk.jmh:jmh-generator-bytecode": {
-            "locked": "1.36"
+            "locked": "1.37"
         },
         "org.slf4j:slf4j-api": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "2.0.17"
+            "locked": "2.0.20"
         },
         "org.springframework.boot:spring-boot-starter-test": {
-            "locked": "4.0.0"
+            "locked": "4.2.0"
         },
         "org.springframework:spring-context": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "7.0.1"
+            "locked": "7.1.0"
         },
         "org.springframework:spring-web": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "7.0.1"
+            "locked": "7.1.0"
         }
     },
     "kotlinBouncyCastleConfiguration": {
@@ -597,26 +638,14 @@
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "5.3.0"
-        },
-        "com.fasterxml.jackson.datatype:jackson-datatype-jsr310": {
-            "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
-            ],
-            "locked": "2.20.1"
-        },
-        "com.fasterxml.jackson.module:jackson-module-kotlin": {
-            "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
-            ],
-            "locked": "2.20.1"
+            "locked": "7.1.1"
         },
         "com.graphql-java:graphql-java": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "0.0.0-2026-01-15T04-25-04-7fb2729"
+            "locked": "26.1"
         },
         "com.graphql-java:java-dataloader": {
             "firstLevelTransitive": [
@@ -626,16 +655,24 @@
         },
         "com.jayway.jsonpath:json-path": {
             "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
+                "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api"
             ],
-            "locked": "2.9.0"
+            "locked": "3.0.0"
         },
         "com.netflix.graphql.dgs:graphql-dgs": {
+            "project": true
+        },
+        "com.netflix.graphql.dgs:graphql-dgs-json-api": {
+            "firstLevelTransitive": [
+                "com.netflix.graphql.dgs:graphql-dgs"
+            ],
             "project": true
         },
         "com.netflix.graphql.dgs:graphql-dgs-platform": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "project": true
@@ -650,10 +687,10 @@
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "1.2.0"
+            "locked": "1.2.1"
         },
         "io.projectreactor.kotlin:reactor-kotlin-extensions": {
-            "locked": "1.3.0"
+            "locked": "1.3.3"
         },
         "org.jetbrains.kotlin:kotlin-reflect": {
             "firstLevelTransitive": [
@@ -664,6 +701,7 @@
         "org.jetbrains.kotlin:kotlin-stdlib": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "locked": "2.2.20"
@@ -672,39 +710,41 @@
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "1.10.2"
+            "locked": "1.11.0"
         },
         "org.jetbrains.kotlinx:kotlinx-coroutines-reactor": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "1.10.2"
+            "locked": "1.11.0"
         },
         "org.jetbrains:annotations": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "26.0.2-1"
+            "locked": "26.1.0"
         },
         "org.slf4j:slf4j-api": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "2.0.17"
+            "locked": "2.0.20"
         },
         "org.springframework:spring-context": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "7.0.1"
+            "locked": "7.1.0"
         },
         "org.springframework:spring-web": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "7.0.1"
+            "locked": "7.1.0"
         }
     },
     "swiftExportClasspathResolvable": {
@@ -713,15 +753,12 @@
         }
     },
     "testCompileClasspath": {
-        "com.fasterxml.jackson.module:jackson-module-kotlin": {
-            "locked": "2.20.1"
-        },
         "com.graphql-java:graphql-java": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "0.0.0-2026-01-15T04-25-04-7fb2729"
+            "locked": "26.1"
         },
         "com.graphql-java:java-dataloader": {
             "firstLevelTransitive": [
@@ -731,16 +768,24 @@
         },
         "com.jayway.jsonpath:json-path": {
             "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
+                "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api"
             ],
-            "locked": "2.9.0"
+            "locked": "3.0.0"
         },
         "com.netflix.graphql.dgs:graphql-dgs": {
+            "project": true
+        },
+        "com.netflix.graphql.dgs:graphql-dgs-json-api": {
+            "firstLevelTransitive": [
+                "com.netflix.graphql.dgs:graphql-dgs"
+            ],
             "project": true
         },
         "com.netflix.graphql.dgs:graphql-dgs-platform": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "project": true
@@ -752,50 +797,48 @@
             "project": true
         },
         "io.mockk:mockk": {
-            "locked": "1.14.7"
+            "locked": "1.14.12"
         },
         "io.projectreactor.kotlin:reactor-kotlin-extensions": {
-            "locked": "1.3.0"
+            "locked": "1.3.3"
         },
         "io.projectreactor:reactor-test": {
-            "locked": "3.8.0"
+            "locked": "3.9.0"
         },
         "org.jetbrains.kotlin:kotlin-stdlib": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "locked": "2.2.20"
         },
         "org.jetbrains.kotlinx:kotlinx-coroutines-core": {
-            "locked": "1.10.2"
+            "locked": "1.11.0"
         },
         "org.jetbrains:annotations": {
-            "locked": "26.0.2-1"
+            "locked": "26.1.0"
         },
         "org.junit.jupiter:junit-jupiter": {
-            "locked": "6.0.1"
+            "locked": "6.1.3"
         },
         "org.junit:junit-bom": {
-            "locked": "5.13.4"
+            "locked": "6.1.3"
         },
         "org.slf4j:slf4j-api": {
-            "locked": "2.0.17"
+            "locked": "2.0.20"
         },
         "org.springframework.boot:spring-boot-starter-test": {
-            "locked": "4.0.0"
+            "locked": "4.2.0"
         }
     },
     "testImplementationDependenciesMetadata": {
-        "com.fasterxml.jackson.module:jackson-module-kotlin": {
-            "locked": "2.20.1"
-        },
         "com.graphql-java:graphql-java": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "0.0.0-2026-01-15T04-25-04-7fb2729"
+            "locked": "26.1"
         },
         "com.graphql-java:java-dataloader": {
             "firstLevelTransitive": [
@@ -805,16 +848,24 @@
         },
         "com.jayway.jsonpath:json-path": {
             "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
+                "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api"
             ],
-            "locked": "2.9.0"
+            "locked": "3.0.0"
         },
         "com.netflix.graphql.dgs:graphql-dgs": {
+            "project": true
+        },
+        "com.netflix.graphql.dgs:graphql-dgs-json-api": {
+            "firstLevelTransitive": [
+                "com.netflix.graphql.dgs:graphql-dgs"
+            ],
             "project": true
         },
         "com.netflix.graphql.dgs:graphql-dgs-platform": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "project": true
@@ -826,38 +877,39 @@
             "project": true
         },
         "io.mockk:mockk": {
-            "locked": "1.14.7"
+            "locked": "1.14.12"
         },
         "io.projectreactor.kotlin:reactor-kotlin-extensions": {
-            "locked": "1.3.0"
+            "locked": "1.3.3"
         },
         "io.projectreactor:reactor-test": {
-            "locked": "3.8.0"
+            "locked": "3.9.0"
         },
         "org.jetbrains.kotlin:kotlin-stdlib": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "locked": "2.2.20"
         },
         "org.jetbrains.kotlinx:kotlinx-coroutines-core": {
-            "locked": "1.10.2"
+            "locked": "1.11.0"
         },
         "org.jetbrains:annotations": {
-            "locked": "26.0.2-1"
+            "locked": "26.1.0"
         },
         "org.junit.jupiter:junit-jupiter": {
-            "locked": "6.0.1"
+            "locked": "6.1.3"
         },
         "org.junit:junit-bom": {
-            "locked": "5.13.4"
+            "locked": "6.1.3"
         },
         "org.slf4j:slf4j-api": {
-            "locked": "2.0.17"
+            "locked": "2.0.20"
         },
         "org.springframework.boot:spring-boot-starter-test": {
-            "locked": "4.0.0"
+            "locked": "4.2.0"
         }
     },
     "testRuntimeClasspath": {
@@ -865,26 +917,14 @@
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "5.3.0"
-        },
-        "com.fasterxml.jackson.datatype:jackson-datatype-jsr310": {
-            "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
-            ],
-            "locked": "2.20.1"
-        },
-        "com.fasterxml.jackson.module:jackson-module-kotlin": {
-            "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
-            ],
-            "locked": "2.20.1"
+            "locked": "7.1.1"
         },
         "com.graphql-java:graphql-java": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "0.0.0-2026-01-15T04-25-04-7fb2729"
+            "locked": "26.1"
         },
         "com.graphql-java:java-dataloader": {
             "firstLevelTransitive": [
@@ -894,16 +934,24 @@
         },
         "com.jayway.jsonpath:json-path": {
             "firstLevelTransitive": [
-                "com.netflix.graphql.dgs:graphql-dgs"
+                "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api"
             ],
-            "locked": "2.9.0"
+            "locked": "3.0.0"
         },
         "com.netflix.graphql.dgs:graphql-dgs": {
+            "project": true
+        },
+        "com.netflix.graphql.dgs:graphql-dgs-json-api": {
+            "firstLevelTransitive": [
+                "com.netflix.graphql.dgs:graphql-dgs"
+            ],
             "project": true
         },
         "com.netflix.graphql.dgs:graphql-dgs-platform": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "project": true
@@ -918,16 +966,16 @@
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "1.2.0"
+            "locked": "1.2.1"
         },
         "io.mockk:mockk": {
-            "locked": "1.14.7"
+            "locked": "1.14.12"
         },
         "io.projectreactor.kotlin:reactor-kotlin-extensions": {
-            "locked": "1.3.0"
+            "locked": "1.3.3"
         },
         "io.projectreactor:reactor-test": {
-            "locked": "3.8.0"
+            "locked": "3.9.0"
         },
         "org.jetbrains.kotlin:kotlin-reflect": {
             "firstLevelTransitive": [
@@ -938,6 +986,7 @@
         "org.jetbrains.kotlin:kotlin-stdlib": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
             "locked": "2.2.20"
@@ -946,51 +995,53 @@
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "1.10.2"
+            "locked": "1.11.0"
         },
         "org.jetbrains.kotlinx:kotlinx-coroutines-reactor": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "1.10.2"
+            "locked": "1.11.0"
         },
         "org.jetbrains:annotations": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "26.0.2-1"
+            "locked": "26.1.0"
         },
         "org.junit.jupiter:junit-jupiter": {
-            "locked": "6.0.1"
+            "locked": "6.1.3"
         },
         "org.junit.platform:junit-platform-launcher": {
-            "locked": "6.0.1"
+            "locked": "6.1.3"
         },
         "org.junit:junit-bom": {
-            "locked": "5.13.4"
+            "locked": "6.1.3"
         },
         "org.slf4j:slf4j-api": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs",
+                "com.netflix.graphql.dgs:graphql-dgs-json-api",
                 "com.netflix.graphql.dgs:graphql-error-types"
             ],
-            "locked": "2.0.17"
+            "locked": "2.0.20"
         },
         "org.springframework.boot:spring-boot-starter-test": {
-            "locked": "4.0.0"
+            "locked": "4.2.0"
         },
         "org.springframework:spring-context": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "7.0.1"
+            "locked": "7.1.0"
         },
         "org.springframework:spring-web": {
             "firstLevelTransitive": [
                 "com.netflix.graphql.dgs:graphql-dgs"
             ],
-            "locked": "7.0.1"
+            "locked": "7.1.0"
         }
     }
 }

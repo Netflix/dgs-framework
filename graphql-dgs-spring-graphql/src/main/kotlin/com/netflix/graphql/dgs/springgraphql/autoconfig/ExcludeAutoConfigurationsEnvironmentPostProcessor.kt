@@ -24,8 +24,8 @@ import org.springframework.core.annotation.Order
 import org.springframework.core.env.ConfigurableEnvironment
 import org.springframework.core.env.MapPropertySource
 import org.springframework.core.env.MutablePropertySources
-import java.util.Collections
-import java.util.stream.Collectors
+import org.springframework.core.env.PropertySource
+import org.springframework.core.env.getProperty
 
 /**
  * Globally disable AutoConfig's which cause problems in the Netflix environment
@@ -40,7 +40,7 @@ class ExcludeAutoConfigurationsEnvironmentPostProcessor : EnvironmentPostProcess
         val disabled =
             DISABLE_AUTOCONFIG_PROPERTIES
                 .asSequence()
-                .filter { !environment.getProperty(it.key, Boolean::class.java, false) }
+                .filter { !environment.getProperty<Boolean>(it.key, false) }
                 .map { it.value }
                 .plus(existingExcludes)
                 .filter { it.isNotEmpty() }
@@ -50,44 +50,68 @@ class ExcludeAutoConfigurationsEnvironmentPostProcessor : EnvironmentPostProcess
             .addFirst(
                 MapPropertySource(
                     "disableRefreshScope",
-                    Collections.singletonMap<String, Any>(
-                        "spring.autoconfigure.exclude",
-                        disabled,
+                    mapOf(
+                        "spring.autoconfigure.exclude" to
+                            disabled,
                     ),
                 ),
             )
     }
 
     private fun extractAllExcludes(propertySources: MutablePropertySources): String {
-        val testExclude = propertySources.find { it.name == INLINED_TEST_PROPERTIES }?.getProperty(EXCLUDE)
-        if (testExclude != null && testExclude is String && testExclude.isNotBlank()) {
-            return testExclude
+        val testExclude = propertySources.find { it.name == INLINED_TEST_PROPERTIES }?.let { excludesFrom(it) }
+        if (!testExclude.isNullOrEmpty()) {
+            return testExclude.joinToString(",")
         }
 
         return propertySources
-            .stream()
+            .asSequence()
             .filter { src -> !ConfigurationPropertySources.isAttachedConfigurationPropertySource(src) }
-            .flatMap<String> { src ->
-                val property = src.getProperty(EXCLUDE)
-                when (property) {
-                    is String -> property.split(",").filter { it.isNotBlank() }.stream()
-                    is Array<*> -> property.filterIsInstance<String>().filter { it.isNotBlank() }.stream()
-                    else -> emptyList<String>().stream()
-                }
-            }.collect(Collectors.joining(","))
+            .flatMap { src -> excludesFrom(src).asSequence() }
+            .joinToString(",")
+    }
+
+    /**
+     * Collects exclude class names from a property source.
+     *
+     * Spring Boot accepts several representations of `spring.autoconfigure.exclude`:
+     * a comma-separated string, a YAML list (stored as a [Collection] or array),
+     * and index-based keys such as `spring.autoconfigure.exclude[0]`.
+     * Only the string/array forms were previously merged, so user YAML lists and
+     * indexed properties were overwritten by this post-processor.
+     */
+    private fun excludesFrom(src: PropertySource<*>): List<String> {
+        val fromDirect =
+            when (val property = src.getProperty(EXCLUDE)) {
+                is String -> property.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                is Array<*> -> property.filterIsInstance<String>().map { it.trim() }.filter { it.isNotEmpty() }
+                is Collection<*> -> property.filterIsInstance<String>().map { it.trim() }.filter { it.isNotEmpty() }
+                else -> emptyList()
+            }
+        if (fromDirect.isNotEmpty()) {
+            return fromDirect
+        }
+
+        val indexed = mutableListOf<String>()
+        var i = 0
+        while (true) {
+            val value = src.getProperty("$EXCLUDE[$i]") ?: break
+            val str = value.toString().trim()
+            if (str.isNotEmpty()) {
+                indexed.add(str)
+            }
+            i++
+        }
+        return indexed
     }
 
     companion object {
         private val DISABLE_AUTOCONFIG_PROPERTIES =
             mapOf(
-                Pair(
-                    "dgs.springgraphql.autoconfiguration.graphqlobservation.enabled",
+                "dgs.springgraphql.autoconfiguration.graphqlobservation.enabled" to
                     "org.springframework.boot.graphql.autoconfigure.observation.GraphQlObservationAutoConfiguration",
-                ),
-                Pair(
-                    "dgs.springgraphql.autoconfiguration.graphqlwebmvcsecurity.enabled",
+                "dgs.springgraphql.autoconfiguration.graphqlwebmvcsecurity.enabled" to
                     "org.springframework.boot.graphql.autoconfigure.security.GraphQlWebMvcSecurityAutoConfiguration",
-                ),
             )
 
         private const val EXCLUDE = "spring.autoconfigure.exclude"

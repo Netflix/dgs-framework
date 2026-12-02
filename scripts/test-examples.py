@@ -86,9 +86,12 @@ def clone_repos(config, target):
     if not git_uris:
         Out.error("The repositories to clone are missing, make sure the config file defines a repos section.")
         exit(-2)
-    for g_uri in git_uris:
+    for repo in git_uris:
+        # An entry is either a plain URI or a mapping with "uri" and an optional "branch".
+        g_uri = repo["uri"] if isinstance(repo, dict) else repo
+        branch = repo.get("branch") if isinstance(repo, dict) else None
         try:
-            cloned_repo = git.Git(target).clone(g_uri)
+            cloned_repo = git.Git(target).clone(g_uri, branch=branch) if branch else git.Git(target).clone(g_uri)
             if cloned_repo:
                 cloned_repos.append(cloned_repo)
                 Out.info(f"Repository [{g_uri}] cloned to [{target}].")
@@ -152,8 +155,19 @@ def update_build(build_file, version, spring_boot_version):
     file.close()
 
 
+def infer_gradlew(project_dir):
+    project_gradlew = os.path.join(project_dir, "gradlew")
+    if os.path.isfile(project_gradlew):
+        os.chmod(project_gradlew, 0o755)
+        Out.info(f"Using project's own gradlew: {project_gradlew}")
+        return project_gradlew
+    Out.info(f"Project gradlew not found, falling back to framework gradlew: {gradlew}")
+    return gradlew
+
+
 def run_example_build(project_dir, build_file="", settings_file=""):
-    command = [gradlew, "-p", project_dir, "-s", "-w", "--info", "--stacktrace"]
+    project_gradlew = infer_gradlew(project_dir)
+    command = [project_gradlew, "-p", project_dir, "-s", "-w", "--info", "--stacktrace"]
 
     if settings_file:
         command.extend(["-c", settings_file])

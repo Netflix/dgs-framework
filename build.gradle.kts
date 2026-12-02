@@ -24,12 +24,12 @@ group = "com.netflix.graphql.dgs"
 
 plugins {
     `java-library`
-    id("nebula.dependency-recommender") version "11.0.0"
+    id("com.netflix.nebula.dependency-recommender") version "14.3.0"
 
-    id("nebula.netflixoss") version "11.6.0"
+    id("nebula.netflixoss") version "13.0.0"
     id("io.spring.dependency-management") version "1.1.7"
-    id("org.jlleitschuh.gradle.ktlint") version "13.1.0"
-    id("me.champeau.jmh") version "0.7.3"
+    id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
+    id("me.champeau.jmh") version "0.7.4"
 
     kotlin("jvm") version Versions.KOTLIN_VERSION
     idea
@@ -44,15 +44,17 @@ allprojects {
     }
 
     apply(plugin = "nebula.netflixoss")
-    apply(plugin = "nebula.dependency-recommender")
+    apply(plugin = "com.netflix.nebula.dependency-recommender")
 
     // We are attempting to define the versions of the artifacts closest to the
     // place they are referenced such that dependabot can easily pick them up
     // and suggest an upgrade. The only exception currently are those defined
     // in buildSrc, most likely because the variables are used in plugins as well
     // as dependencies. e.g. KOTLIN_VERSION
-    extra["sb.version"] = "4.0.0"
+    extra["sb.version"] = "4.2.0"
+    extra["multi-part-gql-version"] = "2.1.0"
     extra["kotlin.version"] = Versions.KOTLIN_VERSION
+    extra["json-path.version"] = "3.0.0"
 }
 val internalBomModules by extra(
     listOf(
@@ -73,19 +75,24 @@ configure(subprojects.filterNot { it in internalBomModules }) {
 
     val springBootVersion = extra["sb.version"] as String
     val jmhVersion = "1.37"
+    val multiPartGqlVersion = extra["multi-part-gql-version"] as String
 
     dependencyManagement {
         imports {
             mavenBom("org.jetbrains.kotlin:kotlin-bom:${Versions.KOTLIN_VERSION}")
             mavenBom("org.springframework.boot:spring-boot-dependencies:$springBootVersion")
         }
-        // Override Spring Boot's graphql-java version using the dependency management plugin's extension mechanism
-        ext["graphql-java.version"] = "0.0.0-2026-01-15T04-25-04-7fb2729"
+
+        dependencies {
+            // Only consumed by the example modules, so this is managed here rather than in the
+            // published graphql-dgs-platform BOM.
+            dependency("name.nkonev.multipart-spring-graphql:multipart-spring-graphql:$multiPartGqlVersion")
+        }
     }
 
     dependencies {
-        // Apply the BOM to applicable subprojects with enforcedPlatform to override Spring Boot's managed versions
-        api(enforcedPlatform(project(":graphql-dgs-platform")))
+        // Apply the BOM to applicable subprojects.
+        api(platform(project(":graphql-dgs-platform")))
 
         // Sets the JMH version to use across modules.
         // Please refer to the following links for further reference.
@@ -98,12 +105,12 @@ configure(subprojects.filterNot { it in internalBomModules }) {
             exclude(group = "org.junit.vintage", module = "junit-vintage-engine")
         }
 
-        implementation("org.slf4j:slf4j-api:2.0.17")
-        implementation("org.jetbrains:annotations:26.0.2-1")
+        implementation("org.slf4j:slf4j-api:2.0.20")
+        implementation("org.jetbrains:annotations:26.1.0")
         testImplementation("io.mockk:mockk:1.+")
 
         // JUnit 5 dependencies
-        testImplementation(platform("org.junit:junit-bom:5.13.4"))
+        testImplementation(platform("org.junit:junit-bom:6.1.3"))
         testImplementation("org.junit.jupiter:junit-jupiter")
         testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     }
@@ -145,11 +152,5 @@ configure(subprojects.filterNot { it in internalBomModules }) {
             javaParameters = true
             freeCompilerArgs.addAll("-Xjvm-default=all-compatibility", "-java-parameters")
         }
-    }
-
-    tasks.withType<GenerateModuleMetadata> {
-        // The value 'enforced-platform' is provided in the validation
-        // error message you got
-        suppressedValidationErrors.add("enforced-platform")
     }
 }

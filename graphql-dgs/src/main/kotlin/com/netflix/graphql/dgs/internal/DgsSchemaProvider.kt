@@ -91,7 +91,7 @@ import java.util.concurrent.CompletionStage
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.jvm.optionals.getOrNull
 import java.util.List.copyOf as immutableListOf
-import java.util.Set.copyOf as immutableSetOf
+import java.util.Map.copyOf as immutableMapOf
 
 /**
  * Main framework class that scans for components and configures a runtime executable schema.
@@ -113,6 +113,7 @@ class DgsSchemaProvider
         private val enableEntityFetcherCustomScalarParsing: Boolean = false,
         private val fallbackTypeResolver: TypeResolver? = null,
         private val enableStrictMode: Boolean = true,
+        private val federationEnabled: Boolean = true,
     ) {
         @Suppress("UNUSED_PARAMETER")
         @Deprecated("The mockProviders argument is no longer supported")
@@ -145,7 +146,7 @@ class DgsSchemaProvider
             enableEntityFetcherCustomScalarParsing,
         )
 
-        private val dataFetcherInfo = AtomicReference(DataFetcherInfo(emptyList(), emptySet(), emptySet()))
+        private val dataFetcherInfo = AtomicReference(DataFetcherInfo(emptyList(), emptyMap(), emptyMap()))
 
         /**
          * Returns an immutable list of [DataFetcherReference]s that were identified after the schema was loaded.
@@ -160,7 +161,7 @@ class DgsSchemaProvider
          *
          * The method should be considered unstable until the [schema] is fully loaded.
          */
-        fun isFieldTracingInstrumentationEnabled(field: String): Boolean = field in dataFetcherInfo.get().tracingEnabled
+        fun isFieldTracingInstrumentationEnabled(field: String): Boolean = dataFetcherInfo.get().tracingEnabled[field] ?: true
 
         /**
          * Given a field, expressed as a GraphQL `<Type>.<field name>` tuple, return...
@@ -169,7 +170,7 @@ class DgsSchemaProvider
          *
          * The method should be considered unstable until the [schema] is fully loaded.
          */
-        fun isFieldMetricsInstrumentationEnabled(field: String): Boolean = field in dataFetcherInfo.get().metricsEnabled
+        fun isFieldMetricsInstrumentationEnabled(field: String): Boolean = dataFetcherInfo.get().metricsEnabled[field] ?: true
 
         fun schema(
             @Language("GraphQL") schema: String? = null,
@@ -256,8 +257,10 @@ class DgsSchemaProvider
                     dgsComponent,
                     codeRegistryBuilder,
                     mergedRegistry,
+                    dataFetcherInfo,
                 )
             }
+            dataFetcherInfo.close()
 
             runtimeWiringBuilder.codeRegistry(codeRegistryBuilder.build())
 
@@ -266,27 +269,32 @@ class DgsSchemaProvider
 
             val runtimeWiring = runtimeWiringBuilder.build()
 
-            findEntityFetchers(dgsComponents, mergedRegistry, runtimeWiring, dataFetcherInfo)
-
-            val federationResolverInstance =
-                federationResolver.orElseGet {
-                    DefaultDgsFederationResolver(
-                        entityFetcherRegistry,
-                        dataFetcherExceptionHandler,
-                        applicationContext,
-                    )
-                }
-
-            val entityFetcher = federationResolverInstance.entitiesFetcher()
-            val typeResolver = federationResolverInstance.typeResolver()
             val schemaOptions = SchemaGenerator.Options.defaultOptions().useCommentsAsDescriptions(showSdlComments)
 
-            var graphQLSchema =
-                Federation
-                    .transform(mergedRegistry, runtimeWiring, schemaOptions)
-                    .fetchEntities(entityFetcher)
-                    .resolveEntityType(typeResolver)
-                    .build()
+            val graphQLSchema =
+                if (federationEnabled) {
+                    findEntityFetchers(dgsComponents, mergedRegistry, runtimeWiring, dataFetcherInfo)
+
+                    val federationResolverInstance =
+                        federationResolver.orElseGet {
+                            DefaultDgsFederationResolver(
+                                entityFetcherRegistry,
+                                dataFetcherExceptionHandler,
+                                applicationContext,
+                            )
+                        }
+
+                    val entityFetcher = federationResolverInstance.entitiesFetcher()
+                    val typeResolver = federationResolverInstance.typeResolver()
+
+                    Federation
+                        .transform(mergedRegistry, runtimeWiring, schemaOptions)
+                        .fetchEntities(entityFetcher)
+                        .resolveEntityType(typeResolver)
+                        .build()
+                } else {
+                    SchemaGenerator().makeExecutableSchema(schemaOptions, mergedRegistry, runtimeWiring)
+                }
 
             val endTime = System.currentTimeMillis()
             val totalTime = endTime - startTime
@@ -318,9 +326,46 @@ class DgsSchemaProvider
             dgsComponent: DgsBean,
             codeRegistryBuilder: GraphQLCodeRegistry.Builder,
             registry: TypeDefinitionRegistry,
+            dataFetcherInfo: MutableDataFetcherInfo,
         ) {
             val dgsCodeRegistryBuilder =
-                DgsCodeRegistryBuilder(dataFetcherResultProcessors, codeRegistryBuilder, applicationContext)
+                DgsCodeRegistryBuilder(
+                    dataFetcherResultProcessors,
+                    codeRegistryBuilder,
+                    applicationContext,
+                    { builder, bean, method, coordinates, context ->
+                        check(dataFetcherInfo.isOpen()) {
+                            "Data fetchers can only be registered while @DgsCodeRegistry methods are invoked, the schema has already been built."
+                        }
+                        val targetBuilder =
+                            if (context == null) {
+                                builder
+                            } else {
+                                DgsCodeRegistryBuilder(dataFetcherResultProcessors, codeRegistryBuilder, context)
+                                    .bindingEnvironmentToContext()
+                            }
+                        registerMethodDataFetcher(
+                            registry,
+                            targetBuilder,
+                            DgsBean(bean),
+                            method,
+                            coordinates.typeName,
+                            coordinates.fieldName,
+                            MergedAnnotations.from(method, MergedAnnotations.SearchStrategy.TYPE_HIERARCHY),
+                            dataFetcherInfo,
+                        )
+                    },
+                    { coordinates, tracing, metrics ->
+                        check(dataFetcherInfo.isOpen()) {
+                            "Instrumentation can only be set while @DgsCodeRegistry methods are invoked, the schema has already been built."
+                        }
+                        dataFetcherInfo.setInstrumentation(
+                            coordinates.toString(),
+                            tracingEnabled = tracing,
+                            metricsEnabled = metrics,
+                        )
+                    },
+                )
 
             dgsComponent
                 .annotatedMethods<DgsCodeRegistry>()
@@ -422,7 +467,33 @@ class DgsSchemaProvider
         ) {
             val field = dgsDataAnnotation.getString("field").ifEmpty { method.name }
             val parentType = dgsDataAnnotation.getString("parentType")
+            registerMethodDataFetcher(
+                typeDefinitionRegistry,
+                codeRegistryBuilder,
+                dgsComponent,
+                method,
+                parentType,
+                field,
+                mergedAnnotations,
+                dataFetcherInfo,
+            )
+        }
 
+        /**
+         * Registers a method as a data fetcher for the given parent type and field, applying duplicate detection,
+         * schema validation and instrumentation settings. Shared by the `@DgsData` path and
+         * [DgsCodeRegistryBuilder.dataFetcher] with a method reference.
+         */
+        private fun registerMethodDataFetcher(
+            typeDefinitionRegistry: TypeDefinitionRegistry,
+            codeRegistryBuilder: DgsCodeRegistryBuilder,
+            dgsComponent: DgsBean,
+            method: Method,
+            parentType: String,
+            field: String,
+            mergedAnnotations: MergedAnnotations,
+            dataFetcherInfo: MutableDataFetcherInfo,
+        ) {
             if (dataFetcherInfo.dataFetchers.any { it.parentType == parentType && it.field == field }) {
                 logger.error("Duplicate data fetchers registered for {}.{}", parentType, field)
                 throw InvalidDgsConfigurationException("Duplicate data fetchers registered for $parentType.$field")
@@ -437,33 +508,23 @@ class DgsSchemaProvider
                     field,
                 )
 
+            val instrumentationOverride = method.getAnnotation(DgsEnableDataFetcherInstrumentation::class.java)?.value
             val enableTracingInstrumentation =
-                if (method.isAnnotationPresent(DgsEnableDataFetcherInstrumentation::class.java)) {
-                    val dgsEnableDataFetcherInstrumentation =
-                        method.getAnnotation(DgsEnableDataFetcherInstrumentation::class.java)
-                    dgsEnableDataFetcherInstrumentation.value
-                } else {
-                    method.returnType != CompletionStage::class.java && method.returnType != CompletableFuture::class.java
-                }
-            if (enableTracingInstrumentation) {
-                dataFetcherInfo.tracingEnabled += "$parentType.$field"
-            }
-
-            val enableMetricsInstrumentation =
-                if (method.isAnnotationPresent(DgsEnableDataFetcherInstrumentation::class.java)) {
-                    val dgsEnableDataFetcherInstrumentation =
-                        method.getAnnotation(DgsEnableDataFetcherInstrumentation::class.java)
-                    dgsEnableDataFetcherInstrumentation.value
-                } else {
-                    true
-                }
-            if (enableMetricsInstrumentation) {
-                dataFetcherInfo.metricsEnabled += "$parentType.$field"
-            }
+                instrumentationOverride
+                    ?: (method.returnType != CompletionStage::class.java && method.returnType != CompletableFuture::class.java)
+            val enableMetricsInstrumentation = instrumentationOverride ?: true
+            dataFetcherInfo.setInstrumentation(
+                "$parentType.$field",
+                tracingEnabled = enableTracingInstrumentation,
+                metricsEnabled = enableMetricsInstrumentation,
+            )
 
             val methodClassName = method.declaringClass.name
             try {
-                val typeDefinition = typeDefinitionRegistry.getType(parentType).getOrNull()
+                val typeDefinition =
+                    typeDefinitionRegistry.getTypeOrNull(parentType)
+                        ?: typeDefinitionRegistry.objectTypeExtensions()[parentType]?.firstOrNull()
+                        ?: typeDefinitionRegistry.interfaceTypeExtensions()[parentType]?.firstOrNull()
                 if (typeDefinition == null) {
                     logger.error(
                         "Parent type {} not found, but it was referenced in {} in @DgsData annotation for field {}",
@@ -500,12 +561,11 @@ class DgsSchemaProvider
                                 val dataFetcher =
                                     methodDataFetcherFactory.createDataFetcher(dgsComponent.instance, method, coordinates)
                                 codeRegistryBuilder.dataFetcher(coordinates, dataFetcher)
-                                if (enableTracingInstrumentation) {
-                                    dataFetcherInfo.tracingEnabled += coordinates.toString()
-                                }
-                                if (enableMetricsInstrumentation) {
-                                    dataFetcherInfo.metricsEnabled += coordinates.toString()
-                                }
+                                dataFetcherInfo.setInstrumentation(
+                                    coordinates.toString(),
+                                    tracingEnabled = enableTracingInstrumentation,
+                                    metricsEnabled = enableMetricsInstrumentation,
+                                )
                             }
                         }
                     }
@@ -516,12 +576,11 @@ class DgsSchemaProvider
                             val dataFetcher =
                                 methodDataFetcherFactory.createDataFetcher(dgsComponent.instance, method, coordinates)
                             codeRegistryBuilder.dataFetcher(coordinates, dataFetcher)
-                            if (enableTracingInstrumentation) {
-                                dataFetcherInfo.tracingEnabled += coordinates.toString()
-                            }
-                            if (enableMetricsInstrumentation) {
-                                dataFetcherInfo.metricsEnabled += coordinates.toString()
-                            }
+                            dataFetcherInfo.setInstrumentation(
+                                coordinates.toString(),
+                                tracingEnabled = enableTracingInstrumentation,
+                                metricsEnabled = enableMetricsInstrumentation,
+                            )
                         }
                     }
 
@@ -687,10 +746,11 @@ class DgsSchemaProvider
                         val enableInstrumentation =
                             method.getAnnotation(DgsEnableDataFetcherInstrumentation::class.java)?.value
                                 ?: false
-                        if (enableInstrumentation) {
-                            dataFetcherInfo.tracingEnabled += coordinateName
-                            dataFetcherInfo.metricsEnabled += coordinateName
-                        }
+                        dataFetcherInfo.setInstrumentation(
+                            coordinateName,
+                            tracingEnabled = enableInstrumentation,
+                            metricsEnabled = enableInstrumentation,
+                        )
 
                         // Throw if an entity fetcher for the same type was already registered
                         if (entityFetcherRegistry.entityFetchers.contains(entityFetcherTypeName)) {
@@ -764,7 +824,8 @@ class DgsSchemaProvider
             val fieldDefinitionType = fieldDefinition?.type
 
             if (fieldDefinitionType is TypeName) {
-                val fieldType = registry.getType(fieldDefinitionType.name).getOrNull()
+                val fieldTypeName = fieldDefinitionType.name ?: return null
+                val fieldType = registry.getType(fieldTypeName).getOrNull()
 
                 if (fieldType != null) {
                     return when (fieldType) {
@@ -878,7 +939,7 @@ class DgsSchemaProvider
                     TypeRuntimeWiring
                         .newTypeWiring(it)
                         .typeResolver { env: TypeResolutionEnvironment ->
-                            val instance = env.getObject<Any>()
+                            val instance = requireNotNull(env.getObject<Any>())
                             val resolvedType = env.schema.getObjectType(instance::class.java.simpleName)
                             resolvedType ?: fallbackTypeResolver?.getType(env)
                                 ?: throw InvalidTypeResolverException(
@@ -974,8 +1035,9 @@ class DgsSchemaProvider
                 val instance: Any,
                 val targetClass: Class<*> = AopUtils.getTargetClass(instance),
             ) {
-                private val cachedMethods =
+                private val cachedMethods by lazy(LazyThreadSafetyMode.NONE) {
                     ReflectionUtils.getUniqueDeclaredMethods(targetClass, ReflectionUtils.USER_DECLARED_METHODS)
+                }
                 val methods: Sequence<Method> get() = cachedMethods.asSequence()
 
                 inline fun <reified T : Annotation> annotatedMethods(): Sequence<Method> =
@@ -984,22 +1046,48 @@ class DgsSchemaProvider
 
             private class MutableDataFetcherInfo(
                 val dataFetchers: MutableList<DataFetcherReference> = mutableListOf(),
-                val tracingEnabled: MutableSet<String> = mutableSetOf(),
-                val metricsEnabled: MutableSet<String> = mutableSetOf(),
+                private val tracingEnabled: MutableMap<String, Boolean> = mutableMapOf(),
+                private val metricsEnabled: MutableMap<String, Boolean> = mutableMapOf(),
             ) {
+                /** Set once the data fetcher registration is over; see [DgsCodeRegistryBuilder.MethodDataFetcherRegistrar]. */
+                @Volatile
+                var closed = false
+                    private set
+
+                /**
+                 * Should be called when registration is over.
+                 * Components can only be registered while the schema hasn't already been built.
+                 */
+                fun close() {
+                    closed = true
+                }
+
+                fun isClosed() = closed
+
+                fun isOpen(): Boolean = !closed
+
+                fun setInstrumentation(
+                    field: String,
+                    tracingEnabled: Boolean,
+                    metricsEnabled: Boolean,
+                ) {
+                    this.tracingEnabled[field] = tracingEnabled
+                    this.metricsEnabled[field] = metricsEnabled
+                }
+
                 fun toImmutable(): DataFetcherInfo =
                     DataFetcherInfo(
                         dataFetchers = immutableListOf(dataFetchers),
-                        tracingEnabled = immutableSetOf(tracingEnabled),
-                        metricsEnabled = immutableSetOf(metricsEnabled),
+                        tracingEnabled = immutableMapOf(tracingEnabled),
+                        metricsEnabled = immutableMapOf(metricsEnabled),
                     )
             }
 
             @JvmRecord
             private data class DataFetcherInfo(
                 val dataFetchers: List<DataFetcherReference>,
-                val tracingEnabled: Set<String>,
-                val metricsEnabled: Set<String>,
+                val tracingEnabled: Map<String, Boolean>,
+                val metricsEnabled: Map<String, Boolean>,
             )
         }
     }

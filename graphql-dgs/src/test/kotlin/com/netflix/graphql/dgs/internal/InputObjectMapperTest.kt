@@ -20,10 +20,13 @@ import com.netflix.graphql.dgs.exceptions.DgsInvalidInputArgumentException
 import com.netflix.graphql.dgs.internal.java.test.inputobjects.JGenericInputObjectTwoTypeParams
 import com.netflix.graphql.dgs.internal.java.test.inputobjects.JGenericSubInputObject
 import com.netflix.graphql.dgs.internal.java.test.inputobjects.JInputObject
+import com.netflix.graphql.dgs.internal.java.test.inputobjects.JInputObjectWithFieldFallback
 import com.netflix.graphql.dgs.internal.java.test.inputobjects.JInputObjectWithKotlinProperty
 import com.netflix.graphql.dgs.internal.java.test.inputobjects.JInputObjectWithMap
 import com.netflix.graphql.dgs.internal.java.test.inputobjects.JInputObjectWithOptional
 import com.netflix.graphql.dgs.internal.java.test.inputobjects.JInputObjectWithSet
+import com.netflix.graphql.dgs.internal.java.test.inputobjects.RecordInput
+import com.netflix.graphql.dgs.internal.java.test.inputobjects.RecordInputWithSecondaryConstructor
 import org.assertj.core.api.Assertions.COLLECTION
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -64,6 +67,24 @@ internal class InputObjectMapperTest {
         assertThat(mapToObject.someObject.key1).isEqualTo("value1")
         assertThat(mapToObject.someObject.key2).isEqualTo(currentDate)
         assertThat(mapToObject.someObject.key3?.subkey1).isEqualTo("hi")
+    }
+
+    @Test
+    fun mapToJavaObject_givenSetterAndField_usesSetter() {
+        val result = inputObjectMapper.mapToJavaObject(mapOf("value" to "hello"), JInputObjectWithFieldFallback::class.java)
+
+        assertThat(result.value).isEqualTo("setter:hello")
+    }
+
+    @Test
+    fun mapToJavaObject_givenFieldFallback_convertsFieldsAndStillUsesSetters() {
+        val input = mapOf("count" to "7", "value" to "hello", "child" to mapOf("simpleString" to "nested"))
+
+        val result = inputObjectMapper.mapToJavaObject(input, JInputObjectWithFieldFallback::class.java)
+
+        assertThat(result.count).isEqualTo(7)
+        assertThat(result.value).isEqualTo("setter:hello")
+        assertThat(result.child.simpleString).isEqualTo("nested")
     }
 
     @Test
@@ -311,6 +332,26 @@ internal class InputObjectMapperTest {
             )
         assertThat(result.foo).get().isEqualTo("foo-value")
         assertThat(result.bar).isNotPresent
+    }
+
+    @Test
+    fun `mapping to a Java record works`() {
+        val result =
+            inputObjectMapper.mapToJavaObject(
+                mapOf("foo" to "foo-value", "bar" to true, "baz" to 42),
+                RecordInput::class.java,
+            )
+        assertThat(result).isEqualTo(RecordInput("foo-value", true, 42))
+    }
+
+    @Test
+    fun `mapping to a Java record with an additional constructor uses the canonical constructor`() {
+        val result =
+            inputObjectMapper.mapToJavaObject(
+                mapOf("foo" to "foo-value", "bar" to 42),
+                RecordInputWithSecondaryConstructor::class.java,
+            )
+        assertThat(result).isEqualTo(RecordInputWithSecondaryConstructor("foo-value", 42))
     }
 
     @Test

@@ -20,6 +20,7 @@ import com.netflix.graphql.dgs.internal.DefaultDgsDataLoaderProvider
 import com.netflix.graphql.dgs.internal.DgsSchemaProvider
 import com.netflix.graphql.dgs.internal.method.DataFetchingEnvironmentArgumentResolver
 import com.netflix.graphql.dgs.internal.method.MethodDataFetcherFactory
+import graphql.Assert.assertTrue
 import graphql.ExecutionInput
 import graphql.GraphQL
 import graphql.schema.DataFetchingEnvironment
@@ -143,7 +144,7 @@ internal class DgsDataFetchingEnvironmentTest {
                 .build()
         val executionResult = build.execute(executionInput)
         Assertions.assertTrue(executionResult.isDataPresent)
-        val result = executionResult.getData() as Map<String, String>
+        val result = executionResult.getData<Map<String, String>>()!!
         Assertions.assertEquals("c", result["hello"])
     }
 
@@ -194,7 +195,7 @@ internal class DgsDataFetchingEnvironmentTest {
                     .dataLoaderRegistry(dataLoaderRegistry)
                     .build()
             val executionResult = build.execute(executionInput)
-            assert(executionResult.errors.size > 0)
+            assertTrue(executionResult.errors.isNotEmpty())
         }
     }
 
@@ -224,7 +225,7 @@ internal class DgsDataFetchingEnvironmentTest {
                     .build()
             val executionResult = build.execute(executionInput)
             Assertions.assertTrue(executionResult.isDataPresent)
-            val result = executionResult.getData() as Map<String, String>
+            val result = executionResult.getData<Map<String, String>>()!!
             Assertions.assertEquals("C", result["hello"])
         }
     }
@@ -255,7 +256,7 @@ internal class DgsDataFetchingEnvironmentTest {
                     .build()
             val executionResult = build.execute(executionInput)
             Assertions.assertTrue(executionResult.isDataPresent)
-            val result = executionResult.getData() as Map<String, String>
+            val result = executionResult.getData<Map<String, String>>()!!
             Assertions.assertEquals("C", result["hello"])
         }
     }

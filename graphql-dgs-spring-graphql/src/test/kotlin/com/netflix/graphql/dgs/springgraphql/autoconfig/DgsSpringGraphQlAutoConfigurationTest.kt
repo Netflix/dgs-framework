@@ -32,6 +32,7 @@ import com.netflix.graphql.dgs.springgraphql.webmvc.DgsWebMvcGraphQLInterceptor
 import graphql.ErrorClassification
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.getBean
 import org.springframework.boot.SpringApplication
 import org.springframework.boot.autoconfigure.AutoConfigurations
 import org.springframework.boot.graphql.autoconfigure.GraphQlAutoConfiguration
@@ -149,7 +150,7 @@ class DgsSpringGraphQlAutoConfigurationTest {
             .run { context ->
                 assertThat(
                     context
-                        .getBean(DgsSpringGraphQLConfigurationProperties::class.java)
+                        .getBean<DgsSpringGraphQLConfigurationProperties>()
                         .webmvc.asyncdispatch.enabled,
                 ).isFalse()
             }
@@ -163,7 +164,7 @@ class DgsSpringGraphQlAutoConfigurationTest {
             .run { context ->
                 assertThat(
                     context
-                        .getBean(DgsSpringGraphQLConfigurationProperties::class.java)
+                        .getBean<DgsSpringGraphQLConfigurationProperties>()
                         .webmvc.asyncdispatch.enabled,
                 ).isTrue()
             }
@@ -177,7 +178,7 @@ class DgsSpringGraphQlAutoConfigurationTest {
             .run { context ->
                 assertThat(
                     context
-                        .getBean(DgsSpringGraphQLConfigurationProperties::class.java)
+                        .getBean<DgsSpringGraphQLConfigurationProperties>()
                         .webmvc.asyncdispatch.enabled,
                 ).isFalse()
             }
@@ -239,7 +240,7 @@ class DgsSpringGraphQlAutoConfigurationTest {
                 // Check expected results.
                 assertThat(context).getBean(DgsQueryExecutor::class.java).extracting {
                     val response =
-                        it.execute(
+                        requireNotNull(it).execute(
                             " query availableQueries {\n" +
                                 "  __schema {\n" +
                                 "    queryType {\n" +
@@ -276,7 +277,7 @@ class DgsSpringGraphQlAutoConfigurationTest {
                 // Check expected results.
                 assertThat(context).getBean(DgsQueryExecutor::class.java).extracting {
                     val response =
-                        it.execute(
+                        requireNotNull(it).execute(
                             " query availableQueries {\n" +
                                 "  __schema {\n" +
                                 "    queryType {\n" +
@@ -313,7 +314,7 @@ class DgsSpringGraphQlAutoConfigurationTest {
                 // Check expected results.
                 assertThat(context).getBean(DgsQueryExecutor::class.java).extracting {
                     val response =
-                        it.execute(
+                        requireNotNull(it).execute(
                             " query availableQueries {\n" +
                                 "  __schema {\n" +
                                 "    queryType {\n" +
@@ -350,7 +351,7 @@ class DgsSpringGraphQlAutoConfigurationTest {
                 // Check expected results.
                 assertThat(context).getBean(DgsQueryExecutor::class.java).extracting {
                     val response =
-                        it.execute(
+                        requireNotNull(it).execute(
                             " query availableQueries {\n" +
                                 "  __schema {\n" +
                                 "    queryType {\n" +
@@ -375,7 +376,7 @@ class DgsSpringGraphQlAutoConfigurationTest {
             .run { context ->
                 assertThat(
                     context
-                        .getBean(DgsConfigurationProperties::class.java)
+                        .getBean<DgsConfigurationProperties>()
                         .strictMode.enabled,
                 ).isTrue()
             }
@@ -389,7 +390,7 @@ class DgsSpringGraphQlAutoConfigurationTest {
             .run { context ->
                 assertThat(
                     context
-                        .getBean(DgsConfigurationProperties::class.java)
+                        .getBean<DgsConfigurationProperties>()
                         .strictMode.enabled,
                 ).isFalse()
             }

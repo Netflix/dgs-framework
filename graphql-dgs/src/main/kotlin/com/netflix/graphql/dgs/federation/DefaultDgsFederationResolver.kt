@@ -197,9 +197,9 @@ open class DefaultDgsFederationResolver() : DgsFederationResolver {
                         .flatMap { (idx, exc) ->
                             // extract exception from known wrapper types
                             val exception =
-                                when {
-                                    exc is InvocationTargetException -> exc.targetException
-                                    exc is CompletionException && exc.cause != null -> exc.cause!!
+                                when (exc) {
+                                    is InvocationTargetException -> exc.targetException
+                                    is CompletionException if exc.cause != null -> exc.cause!!
                                     else -> exc
                                 }
                             // handle the exception (using the custom handler if present)
@@ -245,14 +245,9 @@ open class DefaultDgsFederationResolver() : DgsFederationResolver {
 
     override fun typeResolver(): TypeResolver =
         TypeResolver { env ->
-            val src: Any = env.getObject()
+            val src: Any = requireNotNull(env.getObject())
 
-            val typeName =
-                if (typeMapping().containsKey(src::class.java)) {
-                    typeMapping()[src::class.java]
-                } else {
-                    src::class.java.simpleName
-                }
+            val typeName = typeMapping()[src::class.java] ?: src::class.java.simpleName
 
             val type = env.schema.getObjectType(typeName)
             if (type == null) {
