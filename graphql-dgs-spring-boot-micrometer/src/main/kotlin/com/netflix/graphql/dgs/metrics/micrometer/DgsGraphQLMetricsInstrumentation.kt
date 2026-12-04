@@ -150,13 +150,17 @@ class DgsGraphQLMetricsInstrumentation(
         state: InstrumentationState?,
     ): DataFetcher<*> {
         require(state is MetricsInstrumentationState)
+        if (!properties.resolver.enabled) {
+            // Return before computing the resolver tag: the tag lookup resolves the
+            // execution step, which materializes the lazy field environment.
+            return dataFetcher
+        }
         val gqlField = TagUtils.resolveDataFetcherTagValue(parameters)
 
         if (parameters.isTrivialDataFetcher ||
             state.isIntrospectionQuery ||
             TagUtils.shouldIgnoreTag(gqlField) ||
-            !schemaProvider.isFieldMetricsInstrumentationEnabled(gqlField) ||
-            !properties.resolver.enabled
+            !schemaProvider.isFieldMetricsInstrumentationEnabled(gqlField)
         ) {
             return dataFetcher
         }
