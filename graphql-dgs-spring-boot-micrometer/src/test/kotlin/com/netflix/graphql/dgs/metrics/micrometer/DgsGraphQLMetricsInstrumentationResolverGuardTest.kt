@@ -38,14 +38,16 @@ internal class DgsGraphQLMetricsInstrumentationResolverGuardTest {
             schemaProvider = mockk<DgsSchemaProvider>(),
             registrySupplier = DgsMeterRegistrySupplier { registry },
             tagsProvider = mockk<DgsGraphQLMetricsTagsProvider>(),
-            properties = DgsGraphQLMetricsProperties(resolver = DgsGraphQLMetricsProperties.ResolverMetricProperties(enabled = resolverEnabled)),
+            properties =
+                DgsGraphQLMetricsProperties(
+                    resolver = DgsGraphQLMetricsProperties.ResolverMetricProperties(enabled = resolverEnabled),
+                ),
             limitedTagMetricResolver = limitedTagMetricResolver,
             optQuerySignatureRepository = Optional.empty(),
             autoTimer = AutoTimer.DISABLED,
         )
 
-    private fun state() =
-        DgsGraphQLMetricsInstrumentation.MetricsInstrumentationState(registry, limitedTagMetricResolver)
+    private fun state() = DgsGraphQLMetricsInstrumentation.MetricsInstrumentationState(registry, limitedTagMetricResolver)
 
     private fun throwingStepParameters(): InstrumentationFieldFetchParameters =
         InstrumentationFieldFetchParameters(
