@@ -20,6 +20,7 @@ import com.netflix.graphql.dgs.metrics.micrometer.DgsGraphQLMetricsInstrumentati
 import graphql.execution.instrumentation.parameters.InstrumentationFieldFetchParameters
 import io.micrometer.core.instrument.Tag
 
+@Deprecated("Use DgsFieldFetchDataFetcherResultTagCustomizer instead")
 @FunctionalInterface
 fun interface DgsFieldFetchTagCustomizer {
     fun getFieldFetchTags(
