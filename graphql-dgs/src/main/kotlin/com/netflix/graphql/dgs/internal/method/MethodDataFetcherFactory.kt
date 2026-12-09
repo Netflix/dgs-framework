@@ -90,7 +90,7 @@ class MethodDataFetcherFactory(
                 .stream(DgsData::class.java)
                 .filter { annotation ->
                     annotation.getString("parentType") == coordinates.typeName &&
-                        annotation.getString("field") == coordinates.fieldName
+                        annotation.getString("field").ifEmpty { method.name } == coordinates.fieldName
                 }.findFirst()
                 .getOrNull()
         return annotation?.getBoolean("trivial") ?: false
