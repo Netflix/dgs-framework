@@ -17,6 +17,7 @@
 package com.netflix.graphql.dgs.autoconfig
 
 import com.netflix.graphql.dgs.internal.DgsSchemaProvider.Companion.DEFAULT_SCHEMA_LOCATION
+import graphql.validation.QueryComplexityLimits
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.boot.context.properties.bind.DefaultValue
 
@@ -34,6 +35,7 @@ data class DgsConfigurationProperties(
     val introspection: DgsIntrospectionConfigurationProperties = DgsIntrospectionConfigurationProperties(),
     val strictMode: DgsStrictModeProperties = DgsStrictModeProperties(),
     val federation: DgsFederationProperties = DgsFederationProperties(),
+    val queryComplexity: DgsQueryComplexityConfigurationProperties = DgsQueryComplexityConfigurationProperties(),
 ) {
     data class DgsPreparsedDocumentProviderConfigurationProperties(
         val enabled: Boolean = false,
@@ -54,5 +56,23 @@ data class DgsConfigurationProperties(
 
     data class DgsFederationProperties(
         val enabled: Boolean = true,
+    )
+
+    /**
+     * The query complexity limits graphql-java enforces during validation. graphql-java applies these on every
+     * request whether you configure them or not; these properties are what make them visible and adjustable.
+     *
+     * The defaults are graphql-java's own, so leaving them alone changes nothing. They are compile-time constants
+     * and so are fixed at the graphql-java version this release builds against rather than tracking a later one;
+     * `QueryComplexityLimitsTest` fails if an upgrade moves either number. Note that once applied they take
+     * precedence over [QueryComplexityLimits.setDefaultLimits]; set `enabled` to false to leave whatever
+     * graphql-java resolves on its own in force.
+     */
+    data class DgsQueryComplexityConfigurationProperties(
+        val enabled: Boolean = true,
+        /** Maximum nesting of selections. Must be positive. */
+        val maxDepth: Int = QueryComplexityLimits.DEFAULT_MAX_DEPTH,
+        /** Maximum number of fields, counted after fragment expansion. Must be positive. */
+        val maxFieldsCount: Int = QueryComplexityLimits.DEFAULT_MAX_FIELDS_COUNT,
     )
 }
