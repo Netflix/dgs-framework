@@ -85,6 +85,24 @@
       "description": "Sets the maximum size of the PreparsedDocumentProvider Caffiene-cache."
     },
     {
+      "name": "dgs.graphql.query-complexity.enabled",
+      "defaultValue": true,
+      "type": "java.lang.Boolean",
+      "description": "Applies the configured query complexity limits to every request. Disable to leave whatever graphql-java resolves on its own, including QueryComplexityLimits.setDefaultLimits, in force."
+    },
+    {
+      "name": "dgs.graphql.query-complexity.max-depth",
+      "defaultValue": 100,
+      "type": "java.lang.Integer",
+      "description": "Maximum nesting of selections allowed during validation. Exceeding it rejects the operation with MaxQueryDepthExceeded. Defaults to graphql-java's own limit."
+    },
+    {
+      "name": "dgs.graphql.query-complexity.max-fields-count",
+      "defaultValue": 100000,
+      "type": "java.lang.Integer",
+      "description": "Maximum number of fields allowed during validation, counted after fragment expansion. Exceeding it rejects the operation with MaxQueryFieldsExceeded. Defaults to graphql-java's own limit."
+    },
+    {
       "name": "dgs.graphql.schema-wiring-validation-enabled",
       "defaultValue": "true",
       "type": "java.lang.Boolean",

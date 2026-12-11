@@ -54,6 +54,7 @@ import com.netflix.graphql.dgs.internal.FluxDataFetcherResultProcessor
 import com.netflix.graphql.dgs.internal.GraphQLJavaErrorInstrumentation
 import com.netflix.graphql.dgs.internal.Jackson3DgsJsonMapper
 import com.netflix.graphql.dgs.internal.MonoDataFetcherResultProcessor
+import com.netflix.graphql.dgs.internal.QueryComplexityLimitsInstrumentation
 import com.netflix.graphql.dgs.internal.QueryValueCustomizer
 import com.netflix.graphql.dgs.internal.ReloadableDgsDataLoaderProvider
 import com.netflix.graphql.dgs.internal.method.ArgumentResolver
@@ -216,6 +217,30 @@ open class DgsSpringGraphQLAutoConfiguration(
         matchIfMissing = true,
     )
     open fun graphqlJavaErrorInstrumentation(): Instrumentation = GraphQLJavaErrorInstrumentation()
+
+    /**
+     * Applies the query depth and field count limits graphql-java enforces during validation. Registered by
+     * default with graphql-java's own values, so this changes nothing until the limits are configured.
+     *
+     * @see QueryComplexityLimitsInstrumentation
+     */
+    @Bean
+    @ConditionalOnProperty(
+        prefix = "${AUTO_CONF_PREFIX}.query-complexity",
+        name = ["enabled"],
+        havingValue = "true",
+        matchIfMissing = true,
+    )
+    @ConditionalOnMissingBean(QueryComplexityLimitsInstrumentation::class)
+    open fun queryComplexityLimitsInstrumentation(configProps: DgsConfigurationProperties): Instrumentation {
+        val queryComplexity = configProps.queryComplexity
+        LOG.debug(
+            "Applying graphql-java query complexity limits: maxDepth={}, maxFieldsCount={}",
+            queryComplexity.maxDepth,
+            queryComplexity.maxFieldsCount,
+        )
+        return QueryComplexityLimitsInstrumentation(queryComplexity.maxDepth, queryComplexity.maxFieldsCount)
+    }
 
     @Bean
     @ConditionalOnMissingBean

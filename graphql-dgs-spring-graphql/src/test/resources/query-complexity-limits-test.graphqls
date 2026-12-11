@@ -1,0 +1,8 @@
+type Query {
+    root: Node
+}
+
+type Node {
+    id: String
+    child: Node
+}
