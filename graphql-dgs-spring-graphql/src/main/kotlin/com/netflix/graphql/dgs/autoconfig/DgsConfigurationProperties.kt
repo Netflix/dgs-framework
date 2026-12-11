@@ -62,8 +62,10 @@ data class DgsConfigurationProperties(
      * The query complexity limits graphql-java enforces during validation. graphql-java applies these on every
      * request whether you configure them or not; these properties are what make them visible and adjustable.
      *
-     * The defaults are graphql-java's own, so leaving them alone changes nothing. Note that once applied they
-     * take precedence over [QueryComplexityLimits.setDefaultLimits]; set `enabled` to false to leave whatever
+     * The defaults are graphql-java's own, so leaving them alone changes nothing. They are compile-time constants
+     * and so are fixed at the graphql-java version this release builds against rather than tracking a later one;
+     * `QueryComplexityLimitsTest` fails if an upgrade moves either number. Note that once applied they take
+     * precedence over [QueryComplexityLimits.setDefaultLimits]; set `enabled` to false to leave whatever
      * graphql-java resolves on its own in force.
      */
     data class DgsQueryComplexityConfigurationProperties(

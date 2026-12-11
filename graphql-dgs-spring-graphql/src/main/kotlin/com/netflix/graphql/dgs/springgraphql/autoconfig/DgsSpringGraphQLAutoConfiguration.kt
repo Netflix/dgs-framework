@@ -99,6 +99,7 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.config.ConfigurableBeanFactory
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
 import org.springframework.boot.autoconfigure.condition.ConditionalOnJava
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
@@ -222,17 +223,20 @@ open class DgsSpringGraphQLAutoConfiguration(
      * Applies the query depth and field count limits graphql-java enforces during validation. Registered by
      * default with graphql-java's own values, so this changes nothing until the limits are configured.
      *
+     * Declared as the concrete type so that [ConditionalOnMissingBean] can match an application's own bean from
+     * its factory method signature. An override has to be declared as a [QueryComplexityLimitsInstrumentation]
+     * rather than an [Instrumentation] for the same reason.
+     *
      * @see QueryComplexityLimitsInstrumentation
      */
     @Bean
-    @ConditionalOnProperty(
+    @ConditionalOnBooleanProperty(
         prefix = "${AUTO_CONF_PREFIX}.query-complexity",
         name = ["enabled"],
-        havingValue = "true",
         matchIfMissing = true,
     )
     @ConditionalOnMissingBean(QueryComplexityLimitsInstrumentation::class)
-    open fun queryComplexityLimitsInstrumentation(configProps: DgsConfigurationProperties): Instrumentation {
+    open fun queryComplexityLimitsInstrumentation(configProps: DgsConfigurationProperties): QueryComplexityLimitsInstrumentation {
         val queryComplexity = configProps.queryComplexity
         LOG.debug(
             "Applying graphql-java query complexity limits: maxDepth={}, maxFieldsCount={}",
