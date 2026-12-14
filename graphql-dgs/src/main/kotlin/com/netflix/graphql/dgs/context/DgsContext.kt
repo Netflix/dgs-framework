@@ -43,8 +43,10 @@ open class DgsContext(
 
     companion object {
         @JvmStatic
-        fun from(graphQLContext: GraphQLContext): DgsContext =
-            requireNotNull(graphQLContext.get<DgsContext>(GraphQLContextKey.DGS_CONTEXT_KEY))
+        fun from(graphQLContext: GraphQLContext): DgsContext = requireNotNull(fromOrNull(graphQLContext))
+
+        @JvmStatic
+        fun fromOrNull(graphQLContext: GraphQLContext): DgsContext? = graphQLContext.get<DgsContext>(GraphQLContextKey.DGS_CONTEXT_KEY)
 
         @JvmStatic
         fun from(dfe: DataFetchingEnvironment): DgsContext = from(dfe.graphQlContext)

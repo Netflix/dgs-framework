@@ -30,7 +30,8 @@ class ReactiveDgsContext(
 ) : DgsContext(customContext, requestData) {
     companion object {
         @JvmStatic
-        fun from(graphQLContext: GraphQLContext): ReactiveDgsContext? = ReactiveDgsContext::class.safeCast(DgsContext.from(graphQLContext))
+        fun from(graphQLContext: GraphQLContext): ReactiveDgsContext? =
+            ReactiveDgsContext::class.safeCast(DgsContext.fromOrNull(graphQLContext))
 
         @JvmStatic
         fun from(dfe: DataFetchingEnvironment): ReactiveDgsContext? = from(dfe.graphQlContext)
