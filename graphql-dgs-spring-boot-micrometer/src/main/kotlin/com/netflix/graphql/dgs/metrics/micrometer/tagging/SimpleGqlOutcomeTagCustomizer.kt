@@ -44,7 +44,14 @@ class SimpleGqlOutcomeTagCustomizer :
         state: DgsGraphQLMetricsInstrumentation.MetricsInstrumentationState,
         parameters: InstrumentationFieldFetchParameters,
         error: Throwable?,
-    ): Iterable<Tag> = emptyList()
+    ): Iterable<Tag> =
+        // graphql-java 25 has no hook for results produced by the exception handler, so a data fetcher exception
+        // is only visible here
+        if (error != null) {
+            listOf(DgsMetrics.CommonTags.FAILURE.tag)
+        } else {
+            emptyList()
+        }
 
     override fun getFieldFetchDataFetcherResultTags(
         state: DgsGraphQLMetricsInstrumentation.MetricsInstrumentationState,
