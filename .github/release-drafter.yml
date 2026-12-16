@@ -1,3 +1,8 @@
+# This is the 12.1.x maintenance line. Only consider releases in the 12.1 range as the previous release, so that
+# changes are computed since v12.1.x (not v12.2.x), the next version is a 12.1 patch, and the 12.2.x draft is left alone.
+filter-by-range: 12.1.x
+tag-template: v$RESOLVED_VERSION
+name-template: $RESOLVED_VERSION
 template: |
   ## What’s Changed
 
