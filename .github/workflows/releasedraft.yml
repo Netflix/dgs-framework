@@ -1,6 +1,8 @@
 name: Release Drafter
 
 on:
+  # allows drafting a release from an arbitrary branch (e.g. a maintenance branch) via the Actions tab
+  workflow_dispatch:
   push:
     # branches to consider in the event; optional, defaults to all
     branches:
