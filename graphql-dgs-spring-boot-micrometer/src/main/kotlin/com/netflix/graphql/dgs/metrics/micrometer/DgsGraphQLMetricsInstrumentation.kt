@@ -228,6 +228,10 @@ class DgsGraphQLMetricsInstrumentation(
                 sampler = Timer.start(registry)
             }
 
+            override fun onExceptionHandled(dataFetcherResult: DataFetcherResult<Any?>) {
+                dataFetcherResultTags = tagsProvider.getFieldFetchDataFetcherResultTags(state, parameters, dataFetcherResult)
+            }
+
             override fun onCompleted(
                 result: Any?,
                 t: Throwable?,
