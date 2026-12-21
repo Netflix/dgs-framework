@@ -145,4 +145,78 @@ class TrivialDataFetcherTest {
         assertThat(fooFetcher).isInstanceOf(TrivialDataFetcher::class.java)
         assertThat(barFetcher).isNotInstanceOf(TrivialDataFetcher::class.java)
     }
+
+    @Test
+    fun `DgsQuery annotated method with trivial set to true and no explicit field is registered as TrivialDataFetcher`() {
+        @DgsComponent
+        class Component {
+            @DgsQuery(trivial = true)
+            fun foo(): String = "foo"
+
+            @DgsQuery(trivial = false)
+            fun bar(): String = "bar"
+        }
+
+        application.registerBean(Component::class.java, Supplier { Component() })
+        application.refresh()
+        val schema =
+            schemaProvider
+                .schema(
+                    """
+                    type Query {
+                      foo: String!
+                      bar: String!
+                    }
+                    """.trimIndent(),
+                ).graphQLSchema
+
+        val parentType = schema.queryType
+        val definitions = parentType.children.filterIsInstance<GraphQLFieldDefinition>()
+        val fooDefinition = definitions.find { it.name == "foo" } ?: fail("foo definition not found")
+        val barDefinition = definitions.find { it.name == "bar" } ?: fail("bar definition not found")
+        val fooFetcher = schema.codeRegistry.getDataFetcher(parentType, fooDefinition)
+        val barFetcher = schema.codeRegistry.getDataFetcher(parentType, barDefinition)
+
+        assertThat(fooFetcher).isInstanceOf(TrivialDataFetcher::class.java)
+        assertThat(barFetcher).isNotInstanceOf(TrivialDataFetcher::class.java)
+    }
+
+    @Test
+    fun `DgsData annotated method with trivial set to true and no explicit field is registered as TrivialDataFetcher`() {
+        @DgsComponent
+        class Component {
+            @DgsData(parentType = "Foo", trivial = true)
+            fun bar(): String = "bar"
+
+            @DgsData(parentType = "Foo", trivial = false)
+            fun baz(): String = "baz"
+        }
+
+        application.registerBean(Component::class.java, Supplier { Component() })
+        application.refresh()
+        val schema =
+            schemaProvider
+                .schema(
+                    """
+                    type Query {
+                      foo: Foo
+                    }
+
+                    type Foo {
+                      bar: String
+                      baz: String
+                    }
+                    """.trimIndent(),
+                ).graphQLSchema
+
+        val parentType = schema.getTypeAs<GraphQLObjectType>("Foo") ?: fail("Parent type not found")
+        val definitions = parentType.children.filterIsInstance<GraphQLFieldDefinition>()
+        val barDefinition = definitions.find { it.name == "bar" } ?: fail("bar definition not found")
+        val bazDefinition = definitions.find { it.name == "baz" } ?: fail("baz definition not found")
+        val barFetcher = schema.codeRegistry.getDataFetcher(parentType, barDefinition)
+        val bazFetcher = schema.codeRegistry.getDataFetcher(parentType, bazDefinition)
+
+        assertThat(barFetcher).isInstanceOf(TrivialDataFetcher::class.java)
+        assertThat(bazFetcher).isNotInstanceOf(TrivialDataFetcher::class.java)
+    }
 }
