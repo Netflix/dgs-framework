@@ -39,7 +39,7 @@ class GraphQLContextContributorInstrumentation(
         val graphqlContext = parameters.executionInput.graphQLContext
         if (graphQLContextContributors.isNotEmpty()) {
             val extensions = parameters.executionInput.extensions
-            val requestData = DgsContext.from(graphqlContext).requestData
+            val requestData = DgsContext.fromOrNull(graphqlContext)?.requestData
             val builderForContributors = GraphQLContext.newContext()
             graphQLContextContributors.forEach { it.contribute(builderForContributors, extensions, requestData) }
             graphqlContext.putAll(builderForContributors)
