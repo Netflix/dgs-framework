@@ -19,14 +19,12 @@ package com.netflix.graphql.dgs.metrics.micrometer.tagging
 import com.netflix.graphql.dgs.metrics.DgsMetrics
 import com.netflix.graphql.dgs.metrics.micrometer.DgsGraphQLMetricsInstrumentation
 import graphql.ExecutionResult
-import graphql.execution.DataFetcherResult
 import graphql.execution.instrumentation.parameters.InstrumentationExecutionParameters
 import graphql.execution.instrumentation.parameters.InstrumentationFieldFetchParameters
 import io.micrometer.core.instrument.Tag
 
 class SimpleGqlOutcomeTagCustomizer :
     DgsExecutionTagCustomizer,
-    DgsFieldFetchDataFetcherResultTagCustomizer,
     DgsFieldFetchTagCustomizer {
     override fun getExecutionTags(
         state: DgsGraphQLMetricsInstrumentation.MetricsInstrumentationState,
@@ -44,14 +42,8 @@ class SimpleGqlOutcomeTagCustomizer :
         state: DgsGraphQLMetricsInstrumentation.MetricsInstrumentationState,
         parameters: InstrumentationFieldFetchParameters,
         error: Throwable?,
-    ): Iterable<Tag> = emptyList()
-
-    override fun getFieldFetchDataFetcherResultTags(
-        state: DgsGraphQLMetricsInstrumentation.MetricsInstrumentationState,
-        parameters: InstrumentationFieldFetchParameters,
-        dataFetcherResult: DataFetcherResult<*>?,
     ): Iterable<Tag> =
-        if (dataFetcherResult == null || !dataFetcherResult.hasErrors()) {
+        if (error == null) {
             listOf(DgsMetrics.CommonTags.SUCCESS.tag)
         } else {
             listOf(DgsMetrics.CommonTags.FAILURE.tag)
