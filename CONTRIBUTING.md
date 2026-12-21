@@ -100,10 +100,10 @@ in the `.idea/codeStyle` folder as well as defined rules in `.editorconfig`. Fur
 ./gradlew ktlintFormat # format Kotlin Sources
 ```
 
-We recommend installing a Git push hook to run the style check to prevent failing the build for your branch.
+In a regular clone that uses Git's default hooks directory, you can install a pre-commit hook to check staged Kotlin files.
 
 ```
-./gradlew installKotlinterPrePushHook
+./gradlew addKtlintCheckGitPreCommitHook
 ```
 
 Pull Request builds
