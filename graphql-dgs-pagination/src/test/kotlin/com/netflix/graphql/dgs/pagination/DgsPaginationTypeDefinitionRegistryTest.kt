@@ -105,6 +105,42 @@ class DgsPaginationTypeDefinitionRegistryTest {
     }
 
     @Test
+    fun doesNotGenerateConnectionAndEdgeIfTheyExist() {
+        val schema =
+            """
+            type Query {
+                something: MovieConnection
+            }
+
+            type Movie @connection {
+               movieID: ID
+               title: String
+            }
+
+            type MovieConnection {
+                edges: [MovieEdge]
+                pageInfo: PageInfo!
+                totalCount: Int
+            }
+
+            type MovieEdge {
+                cursor: String
+                node: Movie
+            }
+            """.trimIndent()
+
+        val typeRegistry = SchemaParser().parse(schema)
+        val paginatedTypeRegistry = paginationTypeRegistry.registry(typeRegistry)
+        val graphqlSchema = SchemaGenerator().makeExecutableSchema(typeRegistry.merge(paginatedTypeRegistry), RuntimeWiring.MOCKED_WIRING)
+        assertThat(SchemaValidator().validateSchema(graphqlSchema)).isEmpty()
+
+        val connection = graphqlSchema.getObjectType("MovieConnection") ?: fail("MovieConnection type not found")
+        assertThat(connection.getFieldDefinition("totalCount")).isNotNull
+        assertThat(paginatedTypeRegistry.types()["MovieConnection"]).isNull()
+        assertThat(paginatedTypeRegistry.types()["MovieEdge"]).isNull()
+    }
+
+    @Test
     fun doesNotGeneratePagInfoIfExists() {
         val schema =
             """

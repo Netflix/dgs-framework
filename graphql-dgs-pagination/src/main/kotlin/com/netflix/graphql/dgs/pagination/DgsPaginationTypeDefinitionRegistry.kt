@@ -66,17 +66,28 @@ class DgsPaginationTypeDefinitionRegistry {
 
     private fun parseConnectionDirective(registry: TypeDefinitionRegistry): List<TypeDefinition<*>> {
         val definitions = mutableListOf<ObjectTypeDefinition>()
+        var hasConnectionType = false
         for ((_, typedef) in registry.types()) {
             if (!typedef.hasDirective(CONNECTION_DIRECTIVE_NAME)) {
                 continue
             }
             if (typedef is ObjectTypeDefinition || typedef is InterfaceTypeDefinition || typedef is UnionTypeDefinition) {
-                definitions += createConnection(typedef.name)
-                definitions += createEdge(typedef.name)
+                hasConnectionType = true
+                // A schema may declare its own connection or edge type, for example to add a totalCount
+                // field. Generating a second definition of the same name fails schema construction, so
+                // keep the one the schema provides, the same way PageInfo is only generated when absent.
+                if (!registry.getType(typedef.name + "Connection").isPresent) {
+                    definitions += createConnection(typedef.name)
+                }
+                if (!registry.getType(typedef.name + "Edge").isPresent) {
+                    definitions += createEdge(typedef.name)
+                }
             }
         }
 
-        if (definitions.isNotEmpty() && !registry.getType(PAGE_INFO_TYPE_NAME).isPresent) {
+        // PageInfo is generated for any @connection type, including one whose connection and edge types
+        // the schema already declares, because those types are expected to refer to it.
+        if (hasConnectionType && !registry.getType(PAGE_INFO_TYPE_NAME).isPresent) {
             definitions += createPageInfo()
         }
 
