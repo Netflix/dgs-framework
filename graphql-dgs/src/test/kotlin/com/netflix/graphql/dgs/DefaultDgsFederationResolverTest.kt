@@ -379,6 +379,75 @@ class DefaultDgsFederationResolverTest {
         }
 
         @Test
+        fun `Custom scalars are coerced for non-null fields in entity representations`() {
+            val result =
+                resolveMovieWithScalarKey(
+                    keyFields = "inner { createdAt }",
+                    representation = mapOf("__typename" to "Movie", "inner" to mapOf("createdAt" to "2020-01-01T11:22:33")),
+                ) { values -> (values["inner"] as Map<String, Any?>)["createdAt"] }
+
+            assertThat(result.errors).isEmpty()
+            assertThat(result.data).containsExactly(Movie(createdAt = LocalDateTime.parse("2020-01-01T11:22:33")))
+        }
+
+        @Test
+        fun `Null values in entity representations are passed to the entity fetcher`() {
+            val result =
+                resolveMovieWithScalarKey(
+                    keyFields = "releasedAt",
+                    representation = mapOf("__typename" to "Movie", "releasedAt" to null, "title" to null),
+                ) { values ->
+                    assertThat(values).containsEntry("title", null)
+                    values["releasedAt"]
+                }
+
+            assertThat(result.errors).isEmpty()
+            assertThat(result.data).containsExactly(Movie(createdAt = null))
+        }
+
+        private fun resolveMovieWithScalarKey(
+            keyFields: String,
+            representation: Map<String, Any?>,
+            createdAt: (Map<String, Any?>) -> Any?,
+        ): DataFetcherResult<List<*>> {
+            val movieEntityFetcher =
+                object {
+                    @DgsEntityFetcher(name = "Movie")
+                    fun movieEntityFetcher(values: Map<String, Any?>): Movie = Movie(createdAt = createdAt(values) as LocalDateTime?)
+                }
+
+            every { applicationContextMock.getBeansWithAnnotation<DgsScalar>() } returns
+                mapOf("localDateTimeScalar" to LocalDateTimeScalar())
+            every { applicationContextMock.getBeansWithAnnotation<DgsDirective>() } returns emptyMap()
+            every { applicationContextMock.getBeansWithAnnotation<DgsComponent>() } returns
+                mapOf("MovieEntityFetcher" to movieEntityFetcher)
+
+            dgsSchemaProvider.schema(
+                """
+                type Query {}
+
+                type Movie @key(fields: "$keyFields") {
+                  releasedAt: DateTime
+                  title: String
+                  inner: InnerType!
+                }
+
+                type InnerType {
+                  createdAt: DateTime!
+                }
+
+                scalar DateTime
+                """.trimIndent(),
+            )
+
+            val future =
+                DefaultDgsFederationResolver(entityFetcherRegistry, Optional.of(dgsExceptionHandler), applicationContextMock)
+                    .entitiesFetcher()
+                    .get(constructDFE(mapOf(_Entity.argumentName to listOf(representation))))
+            return (future as CompletableFuture<DataFetcherResult<List<*>>>).get()
+        }
+
+        @Test
         fun `Call an Entity Fetcher with a DgsDataFetchingEnvironment`() {
             val movieEntityFetcher =
                 object {

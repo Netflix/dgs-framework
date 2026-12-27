@@ -85,21 +85,23 @@ open class DefaultDgsFederationResolver() : DgsFederationResolver {
 
     private fun valuesWithMappedScalars(
         graphQLContext: GraphQLContext,
-        values: Map<String, Any>,
+        values: Map<String, Any?>,
         scalarMappings: Map<List<String>, Coercing<*, *>>,
         currentPath: MutableList<String> = mutableListOf(),
-    ): Map<String, Any> =
+    ): Map<String, Any?> =
         values.mapValues { (key, value) ->
             currentPath += key
 
             val converter = scalarMappings[currentPath]
 
             val newValue =
-                if (converter != null) {
+                if (value == null) {
+                    null
+                } else if (converter != null) {
                     converter.parseValue(value, graphQLContext, Locale.getDefault())
                 } else if (value is Map<*, *>) {
                     @Suppress("UNCHECKED_CAST")
-                    value as Map<String, Any>
+                    value as Map<String, Any?>
                     valuesWithMappedScalars(graphQLContext, value, scalarMappings, currentPath)
                 } else {
                     value
@@ -107,13 +109,13 @@ open class DefaultDgsFederationResolver() : DgsFederationResolver {
 
             currentPath.removeLast()
 
-            newValue!!
+            newValue
         }
 
     private fun dgsEntityFetchers(env: DataFetchingEnvironment): CompletableFuture<DataFetcherResult<List<Any?>>> {
         val resultList =
             env
-                .getArgument<List<Map<String, Any>>>(_Entity.argumentName)
+                .getArgument<List<Map<String, Any?>>>(_Entity.argumentName)
                 .orEmpty()
                 .map { values ->
                     Try

@@ -47,6 +47,7 @@ import graphql.execution.DataFetcherExceptionHandler
 import graphql.language.FieldDefinition
 import graphql.language.ImplementingTypeDefinition
 import graphql.language.InterfaceTypeDefinition
+import graphql.language.NonNullType
 import graphql.language.ObjectTypeDefinition
 import graphql.language.ScalarTypeDefinition
 import graphql.language.StringValue
@@ -821,7 +822,7 @@ class DgsSchemaProvider
 
             val item = path.next()
             val fieldDefinition = type.fieldDefinitions.firstOrNull { it.name == item }
-            val fieldDefinitionType = fieldDefinition?.type
+            val fieldDefinitionType = fieldDefinition?.type?.let { if (it is NonNullType) it.type else it }
 
             if (fieldDefinitionType is TypeName) {
                 val fieldTypeName = fieldDefinitionType.name ?: return null
