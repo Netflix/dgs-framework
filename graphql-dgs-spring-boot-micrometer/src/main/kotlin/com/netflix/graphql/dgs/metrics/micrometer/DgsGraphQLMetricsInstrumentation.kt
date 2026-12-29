@@ -214,18 +214,12 @@ class DgsGraphQLMetricsInstrumentation(
         }
 
         val registry = registrySupplier.get()
-        val contextualTags = tagsProvider.getContextualTags()
-        val stateTags = state.tags()
-        val initialCapacity =
-            1 +
-                (if (contextualTags is Collection<*>) contextualTags.size else 2) +
-                (if (stateTags is Collection<*>) stateTags.size else 5) +
-                2
+        // built on the calling thread since contextual tags may rely on thread locals; onCompleted appends the remaining tags
         val tags =
-            ArrayList<Tag>(initialCapacity).apply {
+            mutableListOf<Tag>().apply {
                 add(Tag.of(GqlTag.FIELD.key, gqlField))
-                addAll(contextualTags)
-                addAll(stateTags)
+                addAll(tagsProvider.getContextualTags())
+                addAll(state.tags())
             }
 
         return object : FieldFetchingInstrumentationContext {
