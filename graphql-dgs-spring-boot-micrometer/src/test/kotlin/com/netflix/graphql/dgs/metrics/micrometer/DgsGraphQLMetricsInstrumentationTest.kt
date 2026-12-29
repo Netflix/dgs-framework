@@ -18,6 +18,7 @@ package com.netflix.graphql.dgs.metrics.micrometer
 import graphql.execution.instrumentation.parameters.InstrumentationFieldFetchParameters
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import io.mockk.mockk
+import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatCode
 import org.junit.jupiter.api.Test
 import org.springframework.boot.data.metrics.AutoTimer
@@ -51,5 +52,66 @@ internal class DgsGraphQLMetricsInstrumentationTest {
         assertThatCode {
             instrumentation.beginFieldFetching(parameters, state)
         }.doesNotThrowAnyException()
+    }
+
+    @Test
+    fun `trivial data fetchers leave the field environment lazy and skip instrumentation`() {
+        val registry = SimpleMeterRegistry()
+        val limitedTagMetricResolver = mockk<LimitedTagMetricResolver>()
+        val instrumentation =
+            DgsGraphQLMetricsInstrumentation(
+                schemaProvider = mockk(),
+                registrySupplier = DgsMeterRegistrySupplier { registry },
+                tagsProvider = mockk(),
+                properties = DgsGraphQLMetricsProperties(),
+                limitedTagMetricResolver = limitedTagMetricResolver,
+                autoTimer = AutoTimer.DISABLED,
+            )
+        val state = DgsGraphQLMetricsInstrumentation.MetricsInstrumentationState(registry, limitedTagMetricResolver)
+        val parameters =
+            InstrumentationFieldFetchParameters(
+                mockk(),
+                { throw AssertionError("resolver metrics built the field environment") },
+                mockk(),
+                true,
+            )
+
+        val context = instrumentation.beginFieldFetching(parameters, state)
+        context?.onDispatched()
+        context?.onCompleted(null, null)
+
+        assertThat(registry.meters).isEmpty()
+    }
+
+    @Test
+    fun `introspection queries leave the field environment lazy and skip instrumentation`() {
+        val registry = SimpleMeterRegistry()
+        val limitedTagMetricResolver = mockk<LimitedTagMetricResolver>()
+        val instrumentation =
+            DgsGraphQLMetricsInstrumentation(
+                schemaProvider = mockk(),
+                registrySupplier = DgsMeterRegistrySupplier { registry },
+                tagsProvider = mockk(),
+                properties = DgsGraphQLMetricsProperties(),
+                limitedTagMetricResolver = limitedTagMetricResolver,
+                autoTimer = AutoTimer.DISABLED,
+            )
+        val state =
+            DgsGraphQLMetricsInstrumentation.MetricsInstrumentationState(registry, limitedTagMetricResolver).apply {
+                isIntrospectionQuery = true
+            }
+        val parameters =
+            InstrumentationFieldFetchParameters(
+                mockk(),
+                { throw AssertionError("resolver metrics built the field environment") },
+                mockk(),
+                false,
+            )
+
+        val context = instrumentation.beginFieldFetching(parameters, state)
+        context?.onDispatched()
+        context?.onCompleted(null, null)
+
+        assertThat(registry.meters).isEmpty()
     }
 }

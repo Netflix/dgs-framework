@@ -199,15 +199,16 @@ class DgsGraphQLMetricsInstrumentation(
     ): FieldFetchingInstrumentationContext? {
         require(state is MetricsInstrumentationState)
 
-        if (!properties.resolver.enabled) {
+        if (!properties.resolver.enabled ||
+            parameters.isTrivialDataFetcher ||
+            state.isIntrospectionQuery
+        ) {
             return super.beginFieldFetching(parameters, state)
         }
 
         val gqlField = TagUtils.resolveDataFetcherTagValue(parameters)
 
-        if (parameters.isTrivialDataFetcher ||
-            state.isIntrospectionQuery ||
-            TagUtils.shouldIgnoreTag(gqlField) ||
+        if (TagUtils.shouldIgnoreTag(gqlField) ||
             !schemaProvider.isFieldMetricsInstrumentationEnabled(gqlField)
         ) {
             return super.beginFieldFetching(parameters, state)
