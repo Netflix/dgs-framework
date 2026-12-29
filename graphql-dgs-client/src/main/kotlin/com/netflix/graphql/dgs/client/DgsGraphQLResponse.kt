@@ -90,7 +90,7 @@ interface DgsGraphQLResponse {
         private val logger = LoggerFactory.getLogger(DgsGraphQLResponse::class.java)
 
         fun getDataPath(path: String): String =
-            if (path == "data" || path.startsWith("data.")) {
+            if (path.startsWith('$') || path == "data" || path.startsWith("data.")) {
                 path
             } else {
                 "data.$path"
