@@ -214,11 +214,18 @@ class DgsGraphQLMetricsInstrumentation(
         }
 
         val registry = registrySupplier.get()
-        val baseTags =
-            buildList {
+        val contextualTags = tagsProvider.getContextualTags()
+        val stateTags = state.tags()
+        val initialCapacity =
+            1 +
+                (if (contextualTags is Collection<*>) contextualTags.size else 2) +
+                (if (stateTags is Collection<*>) stateTags.size else 5) +
+                2
+        val tags =
+            ArrayList<Tag>(initialCapacity).apply {
                 add(Tag.of(GqlTag.FIELD.key, gqlField))
-                addAll(tagsProvider.getContextualTags())
-                addAll(state.tags())
+                addAll(contextualTags)
+                addAll(stateTags)
             }
 
         return object : FieldFetchingInstrumentationContext {
@@ -246,18 +253,16 @@ class DgsGraphQLMetricsInstrumentation(
                     dataFetcherResultTags = tagsProvider.getFieldFetchDataFetcherResultTags(state, parameters, dfResult)
                 }
 
-                val allTags = baseTags.toMutableList()
-
                 // to preserve backwards compatibility, we add the field fetch tag that are based on the data fetcher exception
-                allTags += tagsProvider.getFieldFetchTags(state, parameters, checkResponseForErrors(result, t))
+                tags.addAll(tagsProvider.getFieldFetchTags(state, parameters, checkResponseForErrors(result, t)))
 
                 // add any tags based on the data fetcher result
-                dataFetcherResultTags?.let { allTags.addAll(it) }
+                dataFetcherResultTags?.let { tags.addAll(it) }
 
                 sampler?.stop(
                     autoTimer
                         .builder(GqlMetric.RESOLVER.key)
-                        .tags(allTags)
+                        .tags(tags)
                         .register(registry),
                 )
             }
@@ -304,12 +309,35 @@ class DgsGraphQLMetricsInstrumentation(
     ) : InstrumentationState {
         private var timerSample: Timer.Sample? = null
 
+        @Volatile
+        private var cachedTags: List<Tag>? = null
+
         var isIntrospectionQuery = false
         internal var queryComplexityValue: Int? = null
+            set(value) {
+                field = value
+                cachedTags = null
+            }
         internal var operationValue: Operation? = null
+            set(value) {
+                field = value
+                cachedTags = null
+            }
         internal var operationNameValue: String? = null
+            set(value) {
+                field = value
+                cachedTags = null
+            }
         internal var querySignatureValue: QuerySignatureRepository.QuerySignature? = null
+            set(value) {
+                field = value
+                cachedTags = null
+            }
         internal var queryTypeValue: String? = PersistedQueryType.NOT_APQ.name
+            set(value) {
+                field = value
+                cachedTags = null
+            }
         val queryComplexity: Optional<Int> get() = Optional.ofNullable(queryComplexityValue)
         val operation: Optional<String> get() = Optional.ofNullable(operationValue?.name)
         val operationName: Optional<String> get() = Optional.ofNullable(operationNameValue)
@@ -324,38 +352,41 @@ class DgsGraphQLMetricsInstrumentation(
         }
 
         @Internal
-        fun tags(): Iterable<Tag> {
-            val tags = mutableListOf<Tag>()
-            tags +=
-                Tag.of(
-                    GqlTag.QUERY_COMPLEXITY.key,
-                    queryComplexityValue?.toString() ?: TagUtils.TAG_VALUE_NONE,
-                )
-            tags +=
-                Tag.of(
-                    GqlTag.OPERATION.key,
-                    operationValue?.name ?: TagUtils.TAG_VALUE_NONE,
-                )
+        fun tags(): Iterable<Tag> = cachedTags ?: computeTags().also { cachedTags = it }
 
-            tags +=
-                limitedTagMetricResolver.tags(
-                    GqlTag.OPERATION_NAME.key,
-                    operationNameValue ?: TagUtils.TAG_VALUE_ANONYMOUS,
+        private fun computeTags(): List<Tag> =
+            buildList(5) {
+                add(
+                    Tag.of(
+                        GqlTag.QUERY_COMPLEXITY.key,
+                        queryComplexityValue?.toString() ?: TagUtils.TAG_VALUE_NONE,
+                    ),
                 )
-
-            tags +=
-                limitedTagMetricResolver.tags(
-                    GqlTag.QUERY_SIG_HASH.key,
-                    querySignatureValue?.hash ?: TagUtils.TAG_VALUE_NONE,
+                add(
+                    Tag.of(
+                        GqlTag.OPERATION.key,
+                        operationValue?.name ?: TagUtils.TAG_VALUE_NONE,
+                    ),
                 )
-            tags +=
-                Tag.of(
-                    GqlTag.PERSISTED_QUERY_TYPE.key,
-                    queryTypeValue ?: PersistedQueryType.NOT_APQ.name,
+                addAll(
+                    limitedTagMetricResolver.tags(
+                        GqlTag.OPERATION_NAME.key,
+                        operationNameValue ?: TagUtils.TAG_VALUE_ANONYMOUS,
+                    ),
                 )
-
-            return tags
-        }
+                addAll(
+                    limitedTagMetricResolver.tags(
+                        GqlTag.QUERY_SIG_HASH.key,
+                        querySignatureValue?.hash ?: TagUtils.TAG_VALUE_NONE,
+                    ),
+                )
+                add(
+                    Tag.of(
+                        GqlTag.PERSISTED_QUERY_TYPE.key,
+                        queryTypeValue ?: PersistedQueryType.NOT_APQ.name,
+                    ),
+                )
+            }
     }
 
     internal object QueryUtils {
