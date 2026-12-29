@@ -70,6 +70,15 @@ class GraphQLResponseTest {
     }
 
     @Test
+    fun `extract values using rooted JsonPath expressions`() {
+        val json = """{"data":{"shows":[{"title":"Dark"}]}}"""
+        val response = DefaultDgsGraphQLResponse(json, emptyMap(), Jackson3DgsJsonMapperAdapter.default())
+
+        assertEquals("Dark", response.extractValue<String>("$.data.shows[0].title"))
+        assertEquals("Dark", response.extractValueAsObject("$['data']['shows'][0]['title']", String::class.java))
+    }
+
+    @Test
     fun dateParse() {
         // language=json
         val jsonResponse =
