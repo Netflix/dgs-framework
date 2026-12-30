@@ -29,7 +29,7 @@ import com.netflix.graphql.dgs.reactive.DgsReactiveQueryExecutor
 import com.netflix.graphql.dgs.reactive.internal.DefaultDgsReactiveGraphQLContextBuilder
 import com.netflix.graphql.dgs.reactive.internal.DgsReactiveRequestData
 import graphql.ExecutionResult
-import graphql.GraphQLContext
+import org.dataloader.DataLoaderRegistry
 import org.intellij.lang.annotations.Language
 import org.springframework.graphql.ExecutionGraphQlService
 import org.springframework.graphql.support.DefaultExecutionGraphQlRequest
@@ -52,38 +52,37 @@ class SpringGraphQLDgsReactiveQueryExecutor(
         headers: HttpHeaders?,
         operationName: String?,
         serverRequest: ServerRequest?,
-    ): Mono<ExecutionResult> {
-        val request =
-            DefaultExecutionGraphQlRequest(
-                query,
-                operationName,
-                variables,
-                extensions,
-                "",
-                null,
-            )
-
-        lateinit var graphQLContext: GraphQLContext
-        val dataLoaderRegistry = dgsDataLoaderProvider.buildRegistryWithContextSupplier { graphQLContext }
-        return dgsContextBuilder
-            .build(DgsReactiveRequestData(request.extensions, headers, serverRequest))
+    ): Mono<ExecutionResult> =
+        dgsContextBuilder
+            .build(DgsReactiveRequestData(extensions.orEmpty(), headers, serverRequest))
             .flatMap { context ->
-                request.configureExecutionInput { _, builder ->
+                val request =
+                    DefaultExecutionGraphQlRequest(
+                        query,
+                        operationName,
+                        variables,
+                        extensions,
+                        "",
+                        null,
+                    )
+
+                // A ticker mode registry keeps rescheduling itself until it is closed, see SpringGraphQLDgsQueryExecutor.
+                var dataLoaderRegistry: DataLoaderRegistry? = null
+                request.configureExecutionInput { e, builder ->
+                    val registry = dgsDataLoaderProvider.buildRegistryWithContextSupplier { e.graphQLContext }
+                    dataLoaderRegistry = registry
                     builder
                         .graphQLContext(context)
-                        .dataLoaderRegistry(dataLoaderRegistry)
+                        .dataLoaderRegistry(registry)
                         .build()
                 }
 
-                graphQLContext = request.toExecutionInput().graphQLContext
-
-                executionService.execute(
-                    request,
-                )
+                executionService
+                    .execute(request)
+                    .doFinally { (dataLoaderRegistry as? AutoCloseable)?.close() }
             }.map { response ->
                 response.executionResult
             }
-    }
 
     override fun <T : Any> executeAndExtractJsonPath(
         @Language("graphql") query: String,
